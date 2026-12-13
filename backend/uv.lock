@@ -55,10 +55,8 @@ dependencies = [
     { name = "fastapi" },
     { name = "pydantic" },
     { name = "requests" },
-    { name = "types-requests" },
     { name = "typing-extensions" },
     { name = "urllib3" },
-    { name = "uvicorn", extra = ["standard"] },
 ]
 
 [package.dev-dependencies]
@@ -73,6 +71,8 @@ dev = [
     { name = "pytest-recording" },
     { name = "pytest-watch" },
     { name = "ruff" },
+    { name = "types-requests" },
+    { name = "uvicorn", extra = ["standard"] },
     { name = "vcrpy" },
 ]
 
@@ -81,10 +81,8 @@ requires-dist = [
     { name = "fastapi", specifier = "==0.141.1" },
     { name = "pydantic", specifier = ">=2.5.0" },
     { name = "requests", specifier = ">=2.31.0" },
-    { name = "types-requests", specifier = ">=2.31.0.2" },
     { name = "typing-extensions", specifier = ">=4.7.1" },
     { name = "urllib3", specifier = ">=2.7.0,<3.0.0" },
-    { name = "uvicorn", extras = ["standard"], specifier = ">=0.24.0" },
 ]
 
 [package.metadata.requires-dev]
@@ -99,6 +97,8 @@ dev = [
     { name = "pytest-recording", specifier = ">=0.13.4" },
     { name = "pytest-watch", specifier = ">=4.2.0" },
     { name = "ruff", specifier = ">=0.1.0" },
+    { name = "types-requests", specifier = ">=2.31.0.2" },
+    { name = "uvicorn", extras = ["standard"], specifier = ">=0.24.0" },
     { name = "vcrpy", specifier = ">=8.2.1,<9.0.0" },
 ]
 
