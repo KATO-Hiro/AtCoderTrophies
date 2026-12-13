@@ -79,6 +79,24 @@ scratchpad に backend をコピーし、`fastapi` を `>=0.141.1` にしてか�
 - Dependabot は `.tool-versions` も setup-uv の `version` 入力も更新しない
 - setup-uv は `version-file` で `uv.lock` や `pyproject.toml` の依存から uv の版を読める
 
+### 1.3.1 uv 0.8.4 → 0.13.15 の破壊的変更（2026-12-13 調査）
+
+uv の方針では、minor で破壊的変更、patch でバグ修正や改善を入れる。`uv.lock` のスキーマ版は公開 API の一部で、上がるのは minor だけ。0.9.0〜0.13.0 の「Breaking changes」全項目と、0.8.5〜0.13.15 の patch の挙動変更を CHANGELOG で確認した。
+
+| 判定 | 項目 | 対応・確認結果 |
+| --- | --- | --- |
+| 影響あり | 0.8.18 `tool.uv.dev-dependencies` の非推奨化 | PR1 で削除。警告が消えたことを確認 |
+| 確認済み | 0.13.10 `--locked` 時に lock と依存の整合を検証 | 0.13.15 で `uv sync --locked` が成功 |
+| 確認済み | 0.12.0 未対応のアーカイブ形式の拒否、0.13.0 tar-codec、0.8.6 / 0.11.25 / 0.11.28 の ZIP・tar 検証の強化 | 0.13.15（macOS）と 0.13.9（Linux 向け）で、lock の全パッケージのインストールが成功 |
+| 確認済み | lock の書き方の変更（marker の整理など） | 0.13.15 で再 lock しても差分なし（`version = 1`、`revision = 5`） |
+| 確認済み | Vercel（0.13.9）が 0.13.15 の lock を読めるか | 0.13.9 で `sync --no-dev --frozen --no-editable --python-platform x86_64-unknown-linux-gnu` が成功 |
+| 確認済み | 0.11.0 TLS 検証の実装変更（rustls-platform-verifier） | ローカルの 0.13.15 で PyPI からの取得が成功。CI は既に最新の uv で通っている |
+| PR2 で確認 | 0.12.0 pre-release より stable を優先 | `uv lock --upgrade` の差分で確認 |
+| ローカルで確認 | 0.12.0 `uv run` が渡したスクリプトを基準にプロジェクトを探す | `make dev`（`uv run python api/main.py`）の起動で確認 |
+| 影響なし | 上記以外（Docker イメージ、`uv venv`、index、`uv build`、`uv tool`、Windows、PyPy など） | 使っていない |
+
+0.13.0 でキャッシュ形式が変わったので、更新後の初回は CI と Vercel のインストールが遅くなる可能性がある。
+
 ### 1.4 Python の版
 
 - Vercel: `.python-version` が `requires-python` より優先。major.minor しか見ない（`3.12.11` と書いても `3.12` 扱い）。対応は 3.12（既定）/ 3.13 / 3.14
@@ -122,6 +140,18 @@ scratchpad に backend をコピーし、`fastapi` を `>=0.141.1` にしてか�
 ## 4. PR1: 整理（約 1 時間）
 
 インストールされる版は変えない。dev 依存の置き場所と本番依存の範囲だけを変える。
+
+**状況（2026-12-13）**: ブランチ `#2190` で手順 1〜5 をコミット済み。残りは、ローカルでの `mise install`・`make test`・`make dev`、push、プレビュー確認。
+
+| コミット | 内容 |
+| --- | --- |
+| `a4a0307` | uv 0.8.4 → 0.13.15（lock は差分なし） |
+| `000f406` | dev 依存を `[dependency-groups] dev` に一本化、`make install` を `uv sync --locked` に |
+| `cafcb3a` | `types-requests` と `uvicorn[standard]` を dev へ。本番の依存は 15 パッケージになった |
+| `86784eb` | `fastapi==0.141.1` → `fastapi>=0.141.1` |
+| `2fa88f1` | Dependabot（pip）の新規 PR を停止 |
+
+各コミットで lock の版が変わっていないこと、ruff・mypy・pytest（9 件）が通ることを確認した。Vercel と同じ uv 0.13.9 でも、`--no-dev --frozen` でインストールでき、uvicorn なしで `api.main` を import できた。
 
 1. `.tool-versions` の uv を `0.13.15` に上げ、`mise install` を実行する（以降の lock は最新の uv で書く）
 2. `pyproject.toml` を編集する
@@ -250,6 +280,8 @@ tools = ["uv==0.13.15"]  # PR3 で追加
    - `tools` グループの `uv` が更新対象になっていること（ならなければ `uv==x.y.z` を `dev` グループへ移す）
    - minor/patch がまとめ PR になること
 
+補足: リモートには既に `dependabot/uv/backend/urllib3-2.8.0` ブランチがある。`dependabot.yml` に uv の設定がなくても、Dependabot は `uv.lock` を検出している（セキュリティ更新の可能性が高い。未確認）。
+
 ### uv の更新が来たときの運用
 
 1. Dependabot が `uv==x.y.z` を上げる個別 PR を出す
@@ -265,7 +297,7 @@ tools = ["uv==0.13.15"]  # PR3 で追加
 
 | リスク | 対策 |
 | --- | --- |
-| ローカル/CI の uv（0.13.15）が書いた lock を、Vercel の uv（0.13.9）が読めない | PR1 のプレビューで最初に確認する。読めなければ固定版を 0.13.9 に下げる。以後も Dependabot の uv 更新 PR ではプレビューのビルドログを確認する |
+| ローカル/CI の uv（0.13.15）が書いた lock を、Vercel の uv（0.13.9）が読めない | 0.13.9 でのインストールはローカルで確認済み（1.3.1）。PR1 のプレビューで最終確認する。読めなければ固定版を 0.13.9 に下げる。以後も Dependabot の uv 更新 PR ではプレビューのビルドログを確認する |
 | CI で `python-version` 入力を消した後、3.12 以外が選ばれる | PR3 の CI ログで Python の版を確認する。`requires-python` の上限 `<3.13` があるので 3.12 以外は選ばれない想定 |
 | `required-version` を厳密に固定して Vercel のビルドが落ちる | 設定しない（1.3） |
 | Dependabot が `tools` グループの uv を更新しない | PR3 マージ後の初回実行で確認。だめなら `dev` グループへ移す |
@@ -290,6 +322,8 @@ tools = ["uv==0.13.15"]  # PR3 で追加
 - Vercel Python version: <https://vercel.com/docs/functions/runtimes/python/python-version>
 - Vercel Python builder のソース: <https://github.com/vercel/vercel/tree/main/packages/python/src>、<https://github.com/vercel/vercel/tree/main/packages/python-analysis/src/manifest>
 - uv settings（`required-version` / `dev-dependencies` / `default-groups`）: <https://docs.astral.sh/uv/reference/settings/>
+- uv のバージョン方針: <https://docs.astral.sh/uv/reference/policies/versioning/>
+- uv CHANGELOG: <https://github.com/astral-sh/uv/blob/main/CHANGELOG.md>、<https://github.com/astral-sh/uv/tree/main/changelogs>
 - uv dependencies / sync / export: <https://docs.astral.sh/uv/concepts/projects/dependencies/>、<https://docs.astral.sh/uv/concepts/projects/sync/>、<https://docs.astral.sh/uv/concepts/projects/export/>
 - setup-uv: <https://github.com/astral-sh/setup-uv>、<https://github.com/astral-sh/setup-uv/blob/main/docs/advanced-version-configuration.md>
 - Dependabot options reference: <https://docs.github.com/en/code-security/dependabot/working-with-dependabot/dependabot-options-reference>
