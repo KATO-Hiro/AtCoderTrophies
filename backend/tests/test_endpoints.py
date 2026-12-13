@@ -72,18 +72,20 @@ class TestSingleStatEndpoints:
         mock.assert_called_once_with(USER_NAME)
 
     def test_not_found(self, client: TestClient, endpoint: SingleStatEndpoint) -> None:
-        with _patch_crud(endpoint.crud_name, return_value=None):
+        with _patch_crud(endpoint.crud_name, return_value=None) as mock:
             response = client.get(endpoint.url)
 
         assert response.status_code == status.HTTP_404_NOT_FOUND
         assert response.json() == {"detail": endpoint.not_found_detail}
+        mock.assert_called_once_with(USER_NAME)
 
     def test_internal_error(self, client: TestClient, endpoint: SingleStatEndpoint) -> None:
-        with _patch_crud(endpoint.crud_name, side_effect=RuntimeError("boom")):
+        with _patch_crud(endpoint.crud_name, side_effect=RuntimeError("boom")) as mock:
             response = client.get(endpoint.url)
 
         assert response.status_code == status.HTTP_500_INTERNAL_SERVER_ERROR
         assert response.json() == INTERNAL_SERVER_ERROR
+        mock.assert_called_once_with(USER_NAME)
 
 
 class TestAcceptedCountByLanguageEndpoint:
@@ -101,25 +103,28 @@ class TestAcceptedCountByLanguageEndpoint:
     def test_empty_list(self, client: TestClient) -> None:
         """Only None means "not found"; an empty list is a valid user with no accepted submissions."""
 
-        with _patch_crud(self.crud_name, return_value=[]):
+        with _patch_crud(self.crud_name, return_value=[]) as mock:
             response = client.get(self.path)
 
         assert response.status_code == status.HTTP_200_OK
         assert response.json() == {"languages": []}
+        mock.assert_called_once_with(USER_NAME)
 
     def test_not_found(self, client: TestClient) -> None:
-        with _patch_crud(self.crud_name, return_value=None):
+        with _patch_crud(self.crud_name, return_value=None) as mock:
             response = client.get(self.path)
 
         assert response.status_code == status.HTTP_404_NOT_FOUND
         assert response.json() == {"detail": f"Not found {USER_NAME}."}
+        mock.assert_called_once_with(USER_NAME)
 
     def test_internal_error(self, client: TestClient) -> None:
-        with _patch_crud(self.crud_name, side_effect=RuntimeError("boom")):
+        with _patch_crud(self.crud_name, side_effect=RuntimeError("boom")) as mock:
             response = client.get(self.path)
 
         assert response.status_code == status.HTTP_500_INTERNAL_SERVER_ERROR
         assert response.json() == INTERNAL_SERVER_ERROR
+        mock.assert_called_once_with(USER_NAME)
 
 
 # Every crud function problems_stat_api calls, with its normal payload.
