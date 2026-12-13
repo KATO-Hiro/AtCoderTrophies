@@ -2,4 +2,4 @@
 nodejs 22.19.0
 pnpm   9.15.9
 python 3.12
-uv     0.8.4
+uv     0.13.15

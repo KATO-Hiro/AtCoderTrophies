@@ -5,16 +5,14 @@ description = "AtCoder Trophies Backend API server built with FastAPI"
 requires-python = ">=3.12, <3.13"
 
 dependencies = [
-    "fastapi==0.141.1",
+    "fastapi>=0.141.1",
     "pydantic>=2.5.0",
     "requests>=2.31.0",
-    "types-requests>=2.31.0.2",
     "typing-extensions>=4.7.1",
     "urllib3>=2.7.0,<3.0.0",
-    "uvicorn[standard]>=0.24.0",
 ]
 
-[project.optional-dependencies]
+[dependency-groups]
 dev = [
     # Formatter and linter
     "ruff>=0.1.0",
@@ -22,6 +20,7 @@ dev = [
     # Type checker
     "mypy>=1.20.1",
     "mypy-extensions>=1.1.0",
+    "types-requests>=2.31.0.2",
 
     # Test tools
     "pytest>=9.0.3",
@@ -29,13 +28,14 @@ dev = [
     "pytest-recording>=0.13.4",
     "pytest-watch>=4.2.0",
     "vcrpy>=8.2.1,<9.0.0",
-    "httpx>=0.24.0",            # Required for FastAPI TestClient
+    "httpx>=0.25.0",            # Required for FastAPI TestClient
 
     # Compression support
     "brotli>=1.2.0",
 
     # Development env
     "ipython>=9.12.0",
+    "uvicorn[standard]>=0.24.0",  # Local server for `make dev` (api/main.py); Vercel serves the ASGI app itself
 ]
 
 [build-system]
@@ -78,9 +78,3 @@ exclude = ["__pycache__", ".venv"]
 # Resolve module name conflicts
 namespace_packages = true
 explicit_package_bases = true
-
-[tool.uv]
-dev-dependencies = ["httpx>=0.25.0", "mypy>=1.20.1", "pytest>=8.4.1"]
-
-[dependency-groups]
-dev = ["brotli>=1.2.0"]
