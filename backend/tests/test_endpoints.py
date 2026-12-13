@@ -22,12 +22,13 @@ USER_NAME = "chokudai"
 # Same value as NOT_AVAILABLE in api.main.read_atcoder_problems_statistics_api
 NOT_AVAILABLE = -999_999_999
 
+# Every number below is distinct, so a mix-up between statistics changes the response.
 ACCEPTED_COUNT: dict[str, int] = {"count": 3000, "rank": 15}
 RATED_POINT_SUM: dict[str, int] = {"count": 500000, "rank": 50}
-LONGEST_STREAK: dict[str, int] = {"count": 500, "rank": 50}
+LONGEST_STREAK: dict[str, int] = {"count": 365, "rank": 70}
 ACCEPTED_COUNT_BY_LANGUAGE = [
-    {"language": "C++", "count": 2500, "rank": 15},
-    {"language": "Python", "count": 500, "rank": 800},
+    {"language": "C++", "count": 2500, "rank": 25},
+    {"language": "Python", "count": 800, "rank": 900},
 ]
 
 INTERNAL_SERVER_ERROR = {"detail": "Internal server error"}
