@@ -162,6 +162,8 @@ def _patch_all_statistics(overrides: dict[str, dict[str, Any]] | None = None) ->
     """
 
     overrides = overrides or {}
+    unknown = overrides.keys() - STATISTICS_CRUD_PAYLOADS.keys()
+    assert not unknown, f"Unknown crud function(s) in overrides: {sorted(unknown)}"
 
     with ExitStack() as stack:
         yield {
