@@ -4,6 +4,32 @@
 
 **目的**: backend の依存管理を uv（`pyproject.toml` + `uv.lock`）だけにする。`requirements.txt`、その生成スクリプト、pip 向け Dependabot を廃止する。uv 本体は x.y.z で固定し、Dependabot で定期的に更新する。
 
+**管理 issue**: #2190
+
+---
+
+## 0. 進み具合（2026-12-13 時点）
+
+| 順 | PR | 内容 | 状態 |
+| --- | --- | --- | --- |
+| 1 | PR1（#2648） | 整理: dev 依存の一本化、uv 0.13.15（4 章） | マージ済み。本番の backend で JSON の応答を確認 |
+| 2 | PR2（#2650） | 版の更新: `uv.lock` だけ（5 章） | マージ済み。マージ後の frontend の SVG は未確認 |
+| 3 | 別 PR A | エンドポイントのテストを追加（5.1） | 未着手 |
+| 4 | 別 PR B | httpx を httpx2 に切り替え（5.1） | 未着手 |
+| 5 | 別 PR C | `pyproject.toml` の下限を lock の版まで上げる（5.1） | 未着手 |
+| 6 | PR3 | 移行: requirements.txt の削除、Dependabot を uv へ（6 章） | 未着手 |
+
+順番の理由:
+
+- A を先にすると、以降の PR がエンドポイントのテストに守られる
+- B はテスト用の依存を変えるので、A の後にする
+- C は、PR3 で Dependabot が `increase` を使い始める前に、下限を正しい起点にそろえておく
+
+確認に使う URL（backend と frontend は別のプロジェクト）:
+
+- backend: `https://atcoder-trophies-api.vercel.app/v1/problems_stat_api/chokudai`（4 つのキーを持つ JSON）
+- frontend: `https://atcoder-trophies.vercel.app/api/v1/atcoder?username=chokudai`（SVG。frontend は本番の backend を固定で呼ぶので、backend のプレビューは frontend 経由では確認できない）
+
 ---
 
 ## 1. 調査結果
@@ -62,9 +88,11 @@ scratchpad に backend をコピーし、`fastapi` を `>=0.141.1` にしてか�
 
 結果: `ruff format --check`、`ruff check`、`mypy`、`pytest`（9 件）がすべて成功。`-W error::DeprecationWarning -W error::PendingDeprecationWarning` でも成功。
 
+訂正（PR2 で判明）: Starlette 1.3.1 以降は独自の `StarletteDeprecationWarning` を使い、これは `DeprecationWarning` のフィルタでは捕まらない。実際には TestClient の httpx 非推奨の警告が出ていた（5 章、5.1 の B）。
+
 壊れにくい理由: コードが使うのは `FastAPI`、`HTTPException`、`status`、`CORSMiddleware`、pydantic の `BaseModel` / `ConfigDict` だけで、WebSocket は使っていない。
 
-未確認: Vercel 上での動作、`make dev` の起動と reload、実際の CORS ヘッダー。PR2 のプレビューとローカル起動で確認する。PR2 の時点では版がさらに進んでいる可能性があるため、同じチェックをやり直す。
+この時点で未確認だった Vercel 上での動作、`make dev` の起動、CORS ヘッダーは、PR1 と PR2 で確認した（4 章、5 章）。
 
 ### 1.3 uv 本体の版
 
@@ -121,12 +149,16 @@ uv の方針では、minor で破壊的変更、patch でバグ修正や改善�
 | `.tool-versions` とのずれ | CI で検知して失敗させる。Dependabot の PR に `.tool-versions` の修正を push してからマージする |
 | 直接依存の固定 | x.y.z の固定は `uv.lock` に任せる。`pyproject.toml` は `>=` 下限とし、Dependabot の `versioning-strategy: increase` で下限を上げ続ける |
 | Python | `3.12` のまま。`requires-python` に一本化する。CI の `python-version` 入力を消し、uv に `requires-python` から選ばせる。`.python-version` は gitignore のまま（ローカル専用） |
-| uv の固定版 | 最新の 0.13.15。Vercel（0.13.9）より新しいので、lock を Vercel 側で読めるかを PR1 のプレビューで確認する |
+| uv の固定版 | 最新の 0.13.15。Vercel（0.13.9）より新しいが、PR1 のプレビューで lock を読めることを確認済み |
 | dev 依存 | `[dependency-groups] dev` に一本化 |
 | 本番依存から dev へ移すもの | `types-requests`、`uvicorn[standard]`（`api/main.py:228` の `__main__` でしか使わない） |
 | Dependabot の PR | 毎日。minor/patch を 1 PR にまとめ、major は個別 PR |
 | メジャー更新で壊れたら | 同じ PR でコードを直す。修正が大きいときだけそのパッケージを切り出す |
-| 検証 | 各 PR の Vercel プレビューデプロイで確認する |
+| 検証 | 各 PR の Vercel プレビューデプロイで確認する。URL は 0 章を参照 |
+| PR2 の範囲 | `uv.lock` の更新だけ。テストの追加、httpx2、下限の引き上げ、計画書の更新は別 PR にする（5.1） |
+| httpx2 | 切り替える（別 PR B） |
+| エンドポイントのテスト | 追加する（別 PR A） |
+| OpenTelemetry | fastapi の既定のまま（SDK も exporter も入れない） |
 
 ---
 
@@ -141,7 +173,7 @@ uv の方針では、minor で破壊的変更、patch でバグ修正や改善�
 
 インストールされる版は変えない。dev 依存の置き場所と本番依存の範囲だけを変える。
 
-**状況（2026-12-13）**: ブランチ `#2190` で手順 1〜5 をコミット済み。残りは、ローカルでの `mise install`・`make test`・`make dev`、push、プレビュー確認。
+**状況**: 完了。#2648 でマージ（2026-12-13）。ローカルの `make test` と `make dev`、プレビュー、本番の backend（`/v1/problems_stat_api/chokudai` が JSON を返す）を確認済み。
 
 | コミット | 内容 |
 | --- | --- |
@@ -165,7 +197,8 @@ uv の方針では、minor で破壊的変更、patch でバグ修正や改善�
 6. `make fmt && make lint && make check && make test`
 7. プレビューデプロイで確認する
    - ビルドログで `uv.lock` から入っていること（uv 0.13.15 が書いた lock を Vercel の uv が読めること）
-   - `/api/v1/atcoder?username=chokudai&theme=default` が SVG を返すこと（uvicorn を外しても動くこと）
+   - `/v1/problems_stat_api/chokudai` が JSON を返すこと（uvicorn を外しても動くこと）
+   - 訂正: PR1 の本文では、確認先として frontend の URL（`/api/v1/atcoder?username=...`）を誤って書いていた
 
 `pyproject.toml` の完成形（PR3 の `tools` を含む）:
 
@@ -189,7 +222,7 @@ dev = [
     "pytest-recording>=0.13.4",
     "pytest-watch>=4.2.0",
     "vcrpy>=8.2.1,<9.0.0",
-    "httpx>=0.25.0",
+    "httpx>=0.25.0",           # 別 PR B で httpx2 に置き換える
     "brotli>=1.2.0",
     "ipython>=9.12.0",
     "types-requests>=2.31.0.2",
@@ -198,36 +231,68 @@ dev = [
 tools = ["uv==0.13.15"]  # PR3 で追加
 ```
 
-下限の値は PR2 で lock の版に合わせて上げる。
+下限の値は別 PR C で lock の版に合わせて上げる。
 
 ---
 
-## 5. PR2: 版更新（1〜3 時間。メジャー更新の修正量による）
+## 5. PR2: 版更新
 
-1. `uv lock --upgrade`
-2. 全パッケージで lock の版が requirements.txt 以上になったことを確認する（requirements.txt は PR3 で消すので、ここが最後の照合）
+**状況**: 完了。#2650 でマージ（2026-12-13）。範囲は `uv.lock` だけ（`ed0020f`、`uv lock --upgrade`）。マージ後の frontend の SVG は未確認。
 
-   ```bash
-   cd backend && python3 - <<'EOF'
-   import tomllib
-   from packaging.version import Version
-   lv = {p["name"].lower().replace("_", "-"): p["version"] for p in tomllib.load(open("uv.lock", "rb"))["package"]}
-   for line in open("requirements.txt"):
-       n, v = line.strip().split("==")
-       l = lv.get(n.lower().replace("_", "-"))
-       if l is None or Version(l) < Version(v):
-           print(f"NG {n}: lock={l} req={v}")
-   EOF
-   ```
+### 本番に入る主な更新
 
-3. `pyproject.toml` の直接依存の下限を lock の版に上げる（`increase` 運用の初期値）
-4. `make fmt && make lint && make check && make test`。壊れたら同じ PR で直す。重点的に見るもの:
-   - starlette 0.47 → 1.x（FastAPI 0.141 との組み合わせ）
-   - mypy 1 → 2（新しい型エラー）
-   - pydantic 2.13 と pydantic-core の組み合わせ
-   - websockets 15 → 17、uvicorn 0.53（`make dev` の起動と reload）
-   - requests / urllib3 の更新後も VCR カセットの再生が通ること
-5. プレビューデプロイで 4.7 と同じ確認をする。CORS とレスポンスヘッダーも見る
+| パッケージ | 前 | 後 |
+| --- | --- | --- |
+| fastapi | 0.141.1 | 0.168.0 |
+| starlette | 0.47.3 | 1.10.0 |
+| pydantic / pydantic-core | 2.11.7 / 2.33.2 | 2.14.4 / 2.50.5 |
+| requests / urllib3 | 2.33.0 / 2.7.0 | 2.34.2 / 2.8.0 |
+| certifi / idna | 2025.8.3 / 3.10 | 2026.11.20 / 3.22 |
+| anyio | 4.10.0 | 4.16.0（sniffio は不要になり削除） |
+| opentelemetry-api | なし | 1.46.1（fastapi 0.142.0 からの必須依存） |
+
+dev 側のメジャー更新: mypy 2.4.1、ruff 0.17.7、websockets 17.4、uvicorn 0.56.0、pytest-cov 7.1.0。
+
+### 確認したこと
+
+- pre-release は入っていない。すべての版が requirements.txt 以上（sniffio だけは不要になって消えた）
+- ruff / mypy / pytest（9 件）が成功
+- Vercel と同じ uv 0.13.9 で、`sync --no-dev --frozen --no-editable --python-platform x86_64-unknown-linux-gnu` が成功し、uvicorn なしで `api.main` を import できる
+- 更新前の main と更新後で、API の挙動を比べた。crud をモックし、TestClient で 5 エンドポイントの 200 / 404 / 500、存在しないルート、CORS（通常のリクエストと preflight）、`/openapi.json` を対象にした
+  - **差分は `Vary` ヘッダーの追加だけ**（Starlette 1.7.0 の「Include `Vary: Origin` on all normal CORS responses」）
+  - ステータス、ボディ、`Access-Control-Allow-Origin: *`、`Access-Control-Max-Age: 7200`、OpenAPI は同じ
+- リリースノート
+  - FastAPI 0.142〜0.168: 破壊的変更は、フォーム、リクエストボディ、`openapi_prefix` など、使っていない機能だけ
+  - FastAPI 0.142.0 で OpenTelemetry に対応した。tracing / metrics / logs は既定で有効だが、SDK も exporter もないので何も記録・送信されない想定。exporter の自動設定は 0.143.0 からオプトイン（`FASTAPI_OTEL_AUTO_CONFIGURE`）
+  - Starlette 1.0: 非推奨だった機能を削除。アプリは Starlette を fastapi 経由でしか使っていない
+  - Pydantic 2.12〜2.14: JSON Schema のデフォルト値の扱いが変わったが、OpenAPI の比較で差分なし
+
+### 分かった課題（5.1 へ）
+
+- Starlette 1.10 の TestClient が `StarletteDeprecationWarning: Using httpx with starlette.testclient is deprecated; install httpx2 instead.` を出す
+- 既存のテスト 9 件はほとんど crud 関数だけを試していて、エンドポイント（`response_model` のシリアライズ、404 / 500、CORS）を通っていない
+
+### 5.1 別 PR（PR2 から切り出した作業）
+
+PR2 は `uv.lock` の更新だけにすると決めたので、次の作業は別 PR にした。順番は 0 章の表のとおり。
+
+#### A. エンドポイントのテストを追加する
+
+- crud を `api.main` の名前空間でモックし、TestClient で 5 エンドポイントの 200 / 404 / 500 を確かめる
+- CORS（`Access-Control-Allow-Origin: *`、preflight の `Access-Control-Max-Age: 7200`）と、存在しないルートの 404 も確かめる
+- PR2 の挙動比較で使った観点を、そのままテストにする
+
+#### B. httpx を httpx2 に切り替える
+
+- `[dependency-groups] dev` の `httpx>=0.25.0` を httpx2 に置き換える。コードは httpx を直接 import していない
+- httpx2 は Pydantic の組織が管理する httpx 0.28.1 のフォーク。PyPI のメンテナーは Starlette と同じ Kludex で、最新版は GitHub Actions の trusted publishing で公開されている（2.11〜2.15 には provenance がない）
+- Starlette 1.10 の TestClient は `import httpx2` を先に試し、無いときだけ httpx に戻って警告を出す
+- 完了の条件: `pytest -W error::starlette.exceptions.StarletteDeprecationWarning` が通る
+
+#### C. `pyproject.toml` の下限を lock の版まで上げる
+
+- 直接依存（本番と dev）の `>=` を、`uv.lock` の版にそろえる
+- PR3 で Dependabot が `versioning-strategy: increase` を使い始める前に、起点をそろえておく
 
 ---
 
@@ -297,13 +362,14 @@ tools = ["uv==0.13.15"]  # PR3 で追加
 
 | リスク | 対策 |
 | --- | --- |
-| ローカル/CI の uv（0.13.15）が書いた lock を、Vercel の uv（0.13.9）が読めない | 0.13.9 でのインストールはローカルで確認済み（1.3.1）。PR1 のプレビューで最終確認する。読めなければ固定版を 0.13.9 に下げる。以後も Dependabot の uv 更新 PR ではプレビューのビルドログを確認する |
+| ローカル/CI の uv（0.13.15）が書いた lock を、Vercel の uv（0.13.9）が読めない | 解消。PR1 のプレビューと本番で確認した。以後も Dependabot の uv 更新 PR ではプレビューのビルドログを確認する |
 | CI で `python-version` 入力を消した後、3.12 以外が選ばれる | PR3 の CI ログで Python の版を確認する。`requires-python` の上限 `<3.13` があるので 3.12 以外は選ばれない想定 |
 | `required-version` を厳密に固定して Vercel のビルドが落ちる | 設定しない（1.3） |
 | Dependabot が `tools` グループの uv を更新しない | PR3 マージ後の初回実行で確認。だめなら `dev` グループへ移す |
 | uv で `groups` が効かない（docs に明記なし） | 初回実行で確認。効かなければ個別 PR のまま運用 |
 | setup-uv が `uv.lock` から版を読めない、またはパス基準が違う | PR3 の CI ログで `uv --version` を確認。ずれ検知のステップでも落ちる |
-| uvicorn を外して Vercel が動かない | PR1 のプレビューで確認。必要なら `dependencies` に戻す |
+| uvicorn を外して Vercel が動かない | 解消。PR1 のプレビューと本番で確認した |
+| Starlette が TestClient の httpx 対応を削除し、テストが壊れる | 別 PR B で httpx2 に切り替える |
 | Dashboard の Install Command 上書きで builder が uv sync を飛ばす | 事前確認（3 章）で潰す |
 
 ---
