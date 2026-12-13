@@ -5,6 +5,7 @@ reach the AtCoder Problems API. They pin down status codes, response bodies and 
 headers so that FastAPI / Starlette / Pydantic upgrades cannot change them silently.
 """
 
+from dataclasses import dataclass
 from typing import Any
 from unittest.mock import patch
 
@@ -19,9 +20,9 @@ USER_NAME = "chokudai"
 # Same value as NOT_AVAILABLE in api.main.read_atcoder_problems_statistics_api
 NOT_AVAILABLE = -999_999_999
 
-ACCEPTED_COUNT = {"count": 3000, "rank": 15}
-RATED_POINT_SUM = {"count": 500000, "rank": 50}
-LONGEST_STREAK = {"count": 500, "rank": 50}
+ACCEPTED_COUNT: dict[str, int] = {"count": 3000, "rank": 15}
+RATED_POINT_SUM: dict[str, int] = {"count": 500000, "rank": 50}
+LONGEST_STREAK: dict[str, int] = {"count": 500, "rank": 50}
 ACCEPTED_COUNT_BY_LANGUAGE = [
     {"language": "C++", "count": 2500, "rank": 15},
     {"language": "Python", "count": 500, "rank": 800},
@@ -36,53 +37,48 @@ def _patch_crud(name: str, **kwargs: Any) -> Any:
     return patch(f"api.main.{name}", **kwargs)
 
 
-# (path segment, crud function, payload, 404 detail)
+@dataclass(frozen=True)
+class SingleStatEndpoint:
+    """An endpoint that returns one {"count", "rank"} statistic from one crud function."""
+
+    path: str
+    crud_name: str
+    payload: dict[str, int]
+    not_found_detail: str
+
+    @property
+    def url(self) -> str:
+        return f"{API_V1}/{self.path}/{USER_NAME}"
+
+
 SINGLE_STAT_ENDPOINTS = [
-    pytest.param(
-        "ac_count",
-        "read_accepted_count_by_user_name",
-        ACCEPTED_COUNT,
-        f"Not found {USER_NAME}.",
-        id="ac_count",
-    ),
-    pytest.param(
-        "rated_point_sum",
-        "read_rated_point_sum_by_user_name",
-        RATED_POINT_SUM,
-        f"{USER_NAME} was not found.",
-        id="rated_point_sum",
-    ),
-    pytest.param(
-        "longest_streak",
-        "read_longest_streak_by_user_name",
-        LONGEST_STREAK,
-        f"Not found {USER_NAME}.",
-        id="longest_streak",
-    ),
+    SingleStatEndpoint("ac_count", "read_accepted_count_by_user_name", ACCEPTED_COUNT, f"Not found {USER_NAME}."),
+    SingleStatEndpoint("rated_point_sum", "read_rated_point_sum_by_user_name", RATED_POINT_SUM, f"{USER_NAME} was not found."),
+    SingleStatEndpoint("longest_streak", "read_longest_streak_by_user_name", LONGEST_STREAK, f"Not found {USER_NAME}."),
 ]
 
 
-@pytest.mark.parametrize(("path", "crud_name", "payload", "not_found_detail"), SINGLE_STAT_ENDPOINTS)
+@pytest.mark.parametrize("endpoint", SINGLE_STAT_ENDPOINTS, ids=lambda endpoint: endpoint.path)
 class TestSingleStatEndpoints:
-    def test_ok(self, client: TestClient, path: str, crud_name: str, payload: dict, not_found_detail: str) -> None:
-        with _patch_crud(crud_name, return_value=payload) as mock:
-            response = client.get(f"{API_V1}/{path}/{USER_NAME}")
+    def test_ok(self, client: TestClient, endpoint: SingleStatEndpoint) -> None:
+        with _patch_crud(endpoint.crud_name, return_value=endpoint.payload) as mock:
+            response = client.get(endpoint.url)
 
         assert response.status_code == status.HTTP_200_OK
         assert response.headers["content-type"] == "application/json"
-        assert response.json() == payload
+        assert response.json() == endpoint.payload
         mock.assert_called_once_with(USER_NAME)
 
-    def test_not_found(self, client: TestClient, path: str, crud_name: str, payload: dict, not_found_detail: str) -> None:
-        with _patch_crud(crud_name, return_value=None):
-            response = client.get(f"{API_V1}/{path}/{USER_NAME}")
+    def test_not_found(self, client: TestClient, endpoint: SingleStatEndpoint) -> None:
+        with _patch_crud(endpoint.crud_name, return_value=None):
+            response = client.get(endpoint.url)
 
         assert response.status_code == status.HTTP_404_NOT_FOUND
-        assert response.json() == {"detail": not_found_detail}
+        assert response.json() == {"detail": endpoint.not_found_detail}
 
-    def test_internal_error(self, client: TestClient, path: str, crud_name: str, payload: dict, not_found_detail: str) -> None:
-        with _patch_crud(crud_name, side_effect=RuntimeError("boom")):
-            response = client.get(f"{API_V1}/{path}/{USER_NAME}")
+    def test_internal_error(self, client: TestClient, endpoint: SingleStatEndpoint) -> None:
+        with _patch_crud(endpoint.crud_name, side_effect=RuntimeError("boom")):
+            response = client.get(endpoint.url)
 
         assert response.status_code == status.HTTP_500_INTERNAL_SERVER_ERROR
         assert response.json() == INTERNAL_SERVER_ERROR
