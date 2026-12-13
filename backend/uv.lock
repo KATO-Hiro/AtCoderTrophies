@@ -61,7 +61,7 @@ dependencies = [
     { name = "uvicorn", extra = ["standard"] },
 ]
 
-[package.optional-dependencies]
+[package.dev-dependencies]
 dev = [
     { name = "brotli" },
     { name = "httpx" },
@@ -76,43 +76,30 @@ dev = [
     { name = "vcrpy" },
 ]
 
-[package.dev-dependencies]
-dev = [
-    { name = "brotli" },
-    { name = "httpx" },
-    { name = "mypy" },
-    { name = "pytest" },
-]
-
 [package.metadata]
 requires-dist = [
-    { name = "brotli", marker = "extra == 'dev'", specifier = ">=1.2.0" },
     { name = "fastapi", specifier = "==0.141.1" },
-    { name = "httpx", marker = "extra == 'dev'", specifier = ">=0.24.0" },
-    { name = "ipython", marker = "extra == 'dev'", specifier = ">=9.12.0" },
-    { name = "mypy", marker = "extra == 'dev'", specifier = ">=1.20.1" },
-    { name = "mypy-extensions", marker = "extra == 'dev'", specifier = ">=1.1.0" },
     { name = "pydantic", specifier = ">=2.5.0" },
-    { name = "pytest", marker = "extra == 'dev'", specifier = ">=9.0.3" },
-    { name = "pytest-cov", marker = "extra == 'dev'", specifier = ">=6.2.1" },
-    { name = "pytest-recording", marker = "extra == 'dev'", specifier = ">=0.13.4" },
-    { name = "pytest-watch", marker = "extra == 'dev'", specifier = ">=4.2.0" },
     { name = "requests", specifier = ">=2.31.0" },
-    { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.1.0" },
     { name = "types-requests", specifier = ">=2.31.0.2" },
     { name = "typing-extensions", specifier = ">=4.7.1" },
     { name = "urllib3", specifier = ">=2.7.0,<3.0.0" },
     { name = "uvicorn", extras = ["standard"], specifier = ">=0.24.0" },
-    { name = "vcrpy", marker = "extra == 'dev'", specifier = ">=8.2.1,<9.0.0" },
 ]
-provides-extras = ["dev"]
 
 [package.metadata.requires-dev]
 dev = [
     { name = "brotli", specifier = ">=1.2.0" },
     { name = "httpx", specifier = ">=0.25.0" },
+    { name = "ipython", specifier = ">=9.12.0" },
     { name = "mypy", specifier = ">=1.20.1" },
-    { name = "pytest", specifier = ">=8.4.1" },
+    { name = "mypy-extensions", specifier = ">=1.1.0" },
+    { name = "pytest", specifier = ">=9.0.3" },
+    { name = "pytest-cov", specifier = ">=6.2.1" },
+    { name = "pytest-recording", specifier = ">=0.13.4" },
+    { name = "pytest-watch", specifier = ">=4.2.0" },
+    { name = "ruff", specifier = ">=0.1.0" },
+    { name = "vcrpy", specifier = ">=8.2.1,<9.0.0" },
 ]
 
 [[package]]

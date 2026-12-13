@@ -14,7 +14,7 @@ dependencies = [
     "uvicorn[standard]>=0.24.0",
 ]
 
-[project.optional-dependencies]
+[dependency-groups]
 dev = [
     # Formatter and linter
     "ruff>=0.1.0",
@@ -29,7 +29,7 @@ dev = [
     "pytest-recording>=0.13.4",
     "pytest-watch>=4.2.0",
     "vcrpy>=8.2.1,<9.0.0",
-    "httpx>=0.24.0",            # Required for FastAPI TestClient
+    "httpx>=0.25.0",            # Required for FastAPI TestClient
 
     # Compression support
     "brotli>=1.2.0",
@@ -78,9 +78,3 @@ exclude = ["__pycache__", ".venv"]
 # Resolve module name conflicts
 namespace_packages = true
 explicit_package_bases = true
-
-[tool.uv]
-dev-dependencies = ["httpx>=0.25.0", "mypy>=1.20.1", "pytest>=8.4.1"]
-
-[dependency-groups]
-dev = ["brotli>=1.2.0"]

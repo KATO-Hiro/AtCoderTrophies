@@ -2,7 +2,7 @@
 .DEFAULT_GOAL := help
 
 install: ## Install dependencies
-	@uv sync --extra dev
+	@uv sync --locked
 
 export-clean: ## Export dependencies to requirements.txt
 	@uv run bash scripts/update_requirements.sh
