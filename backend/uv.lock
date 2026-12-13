@@ -78,7 +78,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "fastapi", specifier = "==0.141.1" },
+    { name = "fastapi", specifier = ">=0.141.1" },
     { name = "pydantic", specifier = ">=2.5.0" },
     { name = "requests", specifier = ">=2.31.0" },
     { name = "typing-extensions", specifier = ">=4.7.1" },
