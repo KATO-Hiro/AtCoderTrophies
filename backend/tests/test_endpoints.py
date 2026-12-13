@@ -12,7 +12,7 @@ import pytest
 from fastapi import status
 from fastapi.testclient import TestClient
 
-from api.constants import API_V1, TWO_HOURS_IN_SECONDS
+from api.constants import API_V1
 
 USER_NAME = "chokudai"
 
@@ -179,10 +179,13 @@ class TestCors:
             headers={"Origin": self.origin, "Access-Control-Request-Method": "GET"},
         )
 
+        allowed_methods = {method.strip() for method in response.headers["access-control-allow-methods"].split(",")}
+
         assert response.status_code == status.HTTP_200_OK
         assert response.headers["access-control-allow-origin"] == "*"
-        assert response.headers["access-control-max-age"] == str(TWO_HOURS_IN_SECONDS)
-        assert "GET" in response.headers["access-control-allow-methods"]
+        # Pin the HTTP contract (2 hours) instead of reusing TWO_HOURS_IN_SECONDS, which api.main also uses.
+        assert response.headers["access-control-max-age"] == "7200"
+        assert allowed_methods == {"GET"}
 
 
 def test_unknown_route(client: TestClient) -> None:
