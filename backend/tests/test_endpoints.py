@@ -96,6 +96,15 @@ class TestAcceptedCountByLanguageEndpoint:
         assert response.json() == {"languages": ACCEPTED_COUNT_BY_LANGUAGE}
         mock.assert_called_once_with(USER_NAME)
 
+    def test_empty_list(self, client: TestClient) -> None:
+        """Only None means "not found"; an empty list is a valid user with no accepted submissions."""
+
+        with _patch_crud(self.crud_name, return_value=[]):
+            response = client.get(self.path)
+
+        assert response.status_code == status.HTTP_200_OK
+        assert response.json() == {"languages": []}
+
     def test_not_found(self, client: TestClient) -> None:
         with _patch_crud(self.crud_name, return_value=None):
             response = client.get(self.path)
