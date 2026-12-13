@@ -5,6 +5,8 @@ reach the AtCoder Problems API. They pin down status codes, response bodies and 
 headers so that FastAPI / Starlette / Pydantic upgrades cannot change them silently.
 """
 
+from collections.abc import Iterator
+from contextlib import ExitStack, contextmanager
 from dataclasses import dataclass
 from typing import Any
 from unittest.mock import patch
@@ -120,53 +122,100 @@ class TestAcceptedCountByLanguageEndpoint:
         assert response.json() == INTERNAL_SERVER_ERROR
 
 
+# Every crud function problems_stat_api calls, with its normal payload.
+STATISTICS_CRUD_PAYLOADS: dict[str, Any] = {
+    "read_accepted_count_by_language_using_user_name": ACCEPTED_COUNT_BY_LANGUAGE,
+    "read_accepted_count_by_user_name": ACCEPTED_COUNT,
+    "read_rated_point_sum_by_user_name": RATED_POINT_SUM,
+    "read_longest_streak_by_user_name": LONGEST_STREAK,
+}
+
+EXPECTED_STATISTICS: dict[str, Any] = {
+    "accepted_count": ACCEPTED_COUNT,
+    "accepted_count_by_language": {"languages": ACCEPTED_COUNT_BY_LANGUAGE},
+    "rated_point_sum": RATED_POINT_SUM,
+    "longest_streak": LONGEST_STREAK,
+}
+
+NOT_AVAILABLE_STAT: dict[str, int] = {"count": NOT_AVAILABLE, "rank": NOT_AVAILABLE}
+
+# (crud function that returns None, response key, value expected for that key)
+MISSING_STATISTICS = [
+    pytest.param("read_accepted_count_by_user_name", "accepted_count", NOT_AVAILABLE_STAT, id="accepted_count"),
+    pytest.param(
+        "read_accepted_count_by_language_using_user_name",
+        "accepted_count_by_language",
+        {"languages": []},
+        id="accepted_count_by_language",
+    ),
+    pytest.param("read_rated_point_sum_by_user_name", "rated_point_sum", NOT_AVAILABLE_STAT, id="rated_point_sum"),
+    pytest.param("read_longest_streak_by_user_name", "longest_streak", NOT_AVAILABLE_STAT, id="longest_streak"),
+]
+
+
+@contextmanager
+def _patch_all_statistics(overrides: dict[str, dict[str, Any]] | None = None) -> Iterator[dict[str, Any]]:
+    """Patch every crud function problems_stat_api calls, so no call can reach the real API.
+
+    Each function returns its normal payload unless ``overrides[name]`` gives other patch kwargs.
+    Yields the mocks keyed by function name.
+    """
+
+    overrides = overrides or {}
+
+    with ExitStack() as stack:
+        yield {
+            name: stack.enter_context(_patch_crud(name, **overrides.get(name, {"return_value": payload})))
+            for name, payload in STATISTICS_CRUD_PAYLOADS.items()
+        }
+
+
 class TestProblemsStatisticsEndpoint:
     path = f"{API_V1}/problems_stat_api/{USER_NAME}"
 
     def test_ok(self, client: TestClient) -> None:
-        with (
-            _patch_crud("read_accepted_count_by_user_name", return_value=ACCEPTED_COUNT),
-            _patch_crud("read_accepted_count_by_language_using_user_name", return_value=ACCEPTED_COUNT_BY_LANGUAGE),
-            _patch_crud("read_rated_point_sum_by_user_name", return_value=RATED_POINT_SUM),
-            _patch_crud("read_longest_streak_by_user_name", return_value=LONGEST_STREAK),
-        ):
+        with _patch_all_statistics() as mocks:
             response = client.get(self.path)
 
         assert response.status_code == status.HTTP_200_OK
-        assert response.json() == {
-            "accepted_count": ACCEPTED_COUNT,
-            "accepted_count_by_language": {"languages": ACCEPTED_COUNT_BY_LANGUAGE},
-            "rated_point_sum": RATED_POINT_SUM,
-            "longest_streak": LONGEST_STREAK,
-        }
+        assert response.json() == EXPECTED_STATISTICS
 
-    def test_not_available_values(self, client: TestClient) -> None:
+        for mock in mocks.values():
+            mock.assert_called_once_with(USER_NAME)
+
+    @pytest.mark.parametrize(("crud_name", "key", "expected"), MISSING_STATISTICS)
+    def test_one_statistic_missing(self, client: TestClient, crud_name: str, key: str, expected: dict[str, Any]) -> None:
+        """Only the missing statistic falls back; the others keep their values."""
+
+        with _patch_all_statistics({crud_name: {"return_value": None}}):
+            response = client.get(self.path)
+
+        assert response.status_code == status.HTTP_200_OK
+        assert response.json() == {**EXPECTED_STATISTICS, key: expected}
+
+    def test_all_statistics_missing(self, client: TestClient) -> None:
         """Missing statistics fall back to NOT_AVAILABLE instead of returning 404."""
 
-        with (
-            _patch_crud("read_accepted_count_by_user_name", return_value=None),
-            _patch_crud("read_accepted_count_by_language_using_user_name", return_value=None),
-            _patch_crud("read_rated_point_sum_by_user_name", return_value=None),
-            _patch_crud("read_longest_streak_by_user_name", return_value=None),
-        ):
+        with _patch_all_statistics({name: {"return_value": None} for name in STATISTICS_CRUD_PAYLOADS}):
             response = client.get(self.path)
-
-        not_available = {"count": NOT_AVAILABLE, "rank": NOT_AVAILABLE}
 
         assert response.status_code == status.HTTP_200_OK
         assert response.json() == {
-            "accepted_count": not_available,
+            "accepted_count": NOT_AVAILABLE_STAT,
             "accepted_count_by_language": {"languages": []},
-            "rated_point_sum": not_available,
-            "longest_streak": not_available,
+            "rated_point_sum": NOT_AVAILABLE_STAT,
+            "longest_streak": NOT_AVAILABLE_STAT,
         }
 
-    def test_internal_error(self, client: TestClient) -> None:
-        with _patch_crud("read_accepted_count_by_language_using_user_name", side_effect=RuntimeError("boom")):
+    @pytest.mark.parametrize("crud_name", list(STATISTICS_CRUD_PAYLOADS))
+    def test_internal_error(self, client: TestClient, crud_name: str) -> None:
+        with _patch_all_statistics({crud_name: {"side_effect": RuntimeError("boom")}}) as mocks:
             response = client.get(self.path)
 
         assert response.status_code == status.HTTP_500_INTERNAL_SERVER_ERROR
         assert response.json() == INTERNAL_SERVER_ERROR
+        # The 500 must come from this mock, not from an unpatched call.
+        mocks[crud_name].assert_called_once_with(USER_NAME)
 
 
 class TestCors:
