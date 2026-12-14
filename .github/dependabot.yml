@@ -13,17 +13,22 @@ updates:
       interval: "daily"
     versioning-strategy: increase-if-necessary
 
-  # Enable version updates for pypi
-  - package-ecosystem: "pip"
-    # look for `requirements.txt` in the `backend` directory
+  # Enable version updates for the backend (pyproject.toml + uv.lock)
+  - package-ecosystem: "uv"
     directory: "/backend"
     # check for updates every day (weekdays)
     schedule:
       interval: "daily"
-    versioning-strategy: auto
-    # requirements.txt is not used by Vercel (it installs from uv.lock), so
-    # stop new PRs until this entry is replaced by the uv ecosystem.
-    open-pull-requests-limit: 0
+    # Raise the `>=` lower bounds in pyproject.toml to each new version;
+    # uv.lock pins the exact x.y.z.
+    versioning-strategy: increase
+    groups:
+      # One PR for all minor/patch updates; majors stay as separate PRs.
+      minor-and-patch:
+        patterns: ["*"]
+        # uv itself gets its own PR, because .tool-versions must be updated alongside it.
+        exclude-patterns: ["uv"]
+        update-types: ["minor", "patch"]
 
   - package-ecosystem: "github-actions"
     # Workflow files stored in the
