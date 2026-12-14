@@ -15,7 +15,7 @@
 | 1 | PR1（#2648） | 整理: dev 依存の一本化、uv 0.13.15（4 章） | マージ済み。本番の backend で JSON の応答を確認 |
 | 2 | PR2（#2650） | 版の更新: `uv.lock` だけ（5 章） | マージ済み。マージ後の frontend の SVG は未確認 |
 | 3 | 別 PR A（#2652） | エンドポイントのテストを追加（5.1） | マージ済み。テスト 26 件。Codex のレビューを 2 回受けて対応済み |
-| 4 | 別 PR B | httpx を httpx2 に切り替え（5.1） | 未着手 |
+| 4 | 別 PR B（#2654） | httpx を httpx2 に切り替え（5.1） | マージ済み。Starlette の非推奨警告を pytest でエラー扱いにした |
 | 5 | 別 PR C | `pyproject.toml` の下限を lock の版まで上げる（5.1） | 未着手 |
 | 6 | PR3 | 移行: requirements.txt の削除、Dependabot を uv へ（6 章） | 未着手 |
 
