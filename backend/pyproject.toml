@@ -5,37 +5,37 @@ description = "AtCoder Trophies Backend API server built with FastAPI"
 requires-python = ">=3.12, <3.13"
 
 dependencies = [
-    "fastapi>=0.141.1",
-    "pydantic>=2.5.0",
-    "requests>=2.31.0",
-    "typing-extensions>=4.7.1",
-    "urllib3>=2.7.0,<3.0.0",
+    "fastapi>=0.168.0",
+    "pydantic>=2.14.4",
+    "requests>=2.34.2",
+    "typing-extensions>=4.16.0",
+    "urllib3>=2.8.0,<3.0.0",
 ]
 
 [dependency-groups]
 dev = [
     # Formatter and linter
-    "ruff>=0.1.0",
+    "ruff>=0.17.7",
 
     # Type checker
-    "mypy>=1.20.1",
-    "mypy-extensions>=1.1.0",
-    "types-requests>=2.31.0.2",
+    "mypy>=2.4.1",
+    "mypy-extensions>=1.2.0",
+    "types-requests>=2.33.0.20261030",
 
     # Test tools
-    "pytest>=9.0.3",
-    "pytest-cov>=6.2.1",
-    "pytest-recording>=0.13.4",
+    "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
+    "pytest-recording>=0.15.0",
     "pytest-watch>=4.2.0",
-    "vcrpy>=8.2.1,<9.0.0",
+    "vcrpy>=8.5.0,<9.0.0",
     "httpx2>=2.18.1",           # Required for FastAPI TestClient (Starlette's TestClient deprecates httpx)
 
     # Compression support
-    "brotli>=1.2.0",
+    "brotli>=1.2.1",
 
     # Development env
-    "ipython>=9.12.0",
-    "uvicorn[standard]>=0.24.0",  # Local server for `make dev` (api/main.py); Vercel serves the ASGI app itself
+    "ipython>=9.19.1",
+    "uvicorn[standard]>=0.56.0",  # Local server for `make dev` (api/main.py); Vercel serves the ASGI app itself
 ]
 
 [tool.pytest.ini_options]
