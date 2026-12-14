@@ -5,7 +5,7 @@ reach the AtCoder Problems API. They pin down status codes, response bodies and 
 headers so that FastAPI / Starlette / Pydantic upgrades cannot change them silently.
 """
 
-from collections.abc import Iterator
+from collections.abc import Generator
 from contextlib import ExitStack, contextmanager
 from dataclasses import dataclass
 from typing import Any
@@ -160,7 +160,7 @@ MISSING_STATISTICS = [
 
 
 @contextmanager
-def _patch_all_statistics(overrides: dict[str, dict[str, Any]] | None = None) -> Iterator[dict[str, Any]]:
+def _patch_all_statistics(overrides: dict[str, dict[str, Any]] | None = None) -> Generator[dict[str, Any]]:
     """Patch every crud function problems_stat_api calls, so no call can reach the real API.
 
     Each function returns its normal payload unless ``overrides[name]`` gives other patch kwargs.
