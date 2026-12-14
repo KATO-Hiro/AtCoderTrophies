@@ -38,6 +38,12 @@ dev = [
     "uvicorn[standard]>=0.24.0",  # Local server for `make dev` (api/main.py); Vercel serves the ASGI app itself
 ]
 
+[tool.pytest.ini_options]
+# Fail on Starlette deprecations so they surface in CI before a Starlette upgrade removes the API.
+filterwarnings = [
+    "error::starlette.exceptions.StarletteDeprecationWarning",
+]
+
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
