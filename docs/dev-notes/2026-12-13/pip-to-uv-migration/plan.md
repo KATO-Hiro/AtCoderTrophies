@@ -16,8 +16,10 @@
 | 2 | PR2（#2650） | 版の更新: `uv.lock` だけ（5 章） | マージ済み。マージ後の frontend の SVG は未確認 |
 | 3 | 別 PR A（#2652） | エンドポイントのテストを追加（5.1） | マージ済み。テスト 26 件。Codex のレビューを 2 回受けて対応済み |
 | 4 | 別 PR B（#2654） | httpx を httpx2 に切り替え（5.1） | マージ済み。Starlette の非推奨警告を pytest でエラー扱いにした |
-| 5 | 別 PR C | `pyproject.toml` の下限を lock の版まで上げる（5.1） | 未着手 |
-| 6 | PR3 | 移行: requirements.txt の削除、Dependabot を uv へ（6 章） | 未着手 |
+| 5 | 別 PR C（#2655） | `pyproject.toml` の下限を lock の版まで上げる（5.1） | マージ済み。下限 16 件を更新、lock の版は変更なし |
+| 6 | setup-uv の更新（#2656） | `astral-sh/setup-uv` を v7 から v10.4.2 へ。コミット SHA で固定（6 章） | マージ済み。`uv.lock` を `version-file` に使うには v8.3.0 以降が必要なため |
+| 7 | PR3a | requirements.txt の削除、Dependabot を pip から uv へ（6 章の手順 1、4、5） | PR 作成中 |
+| 8 | PR3b | uv 本体の固定（`tools` グループ）、CI のずれ検知、`python-version` の削除（6 章の手順 2、3） | 未着手 |
 
 順番の理由:
 
@@ -298,6 +300,13 @@ PR2 は `uv.lock` の更新だけにすると決めたので、次の作業は�
 
 ## 6. PR3: 移行（約 1.5 時間 + 翌日の Dependabot 初回実行の確認）
 
+別々に戻せるように、2 つの PR に分けた（0 章）。
+
+- PR3a: 手順 1、4、5（requirements.txt の削除と Dependabot の uv 化）
+- PR3b: 手順 2、3（uv 本体の固定、CI のずれ検知、`python-version` の削除）
+
+setup-uv は、`uv.lock` を `version-file` に使える v8.3.0 以降が必要なので、先に #2656 で v10.4.2 に上げた。
+
 1. 削除: `backend/requirements.txt`、`backend/scripts/update_requirements.sh`、`Makefile` の `export-clean`
 2. `pyproject.toml` に `[dependency-groups] tools = ["uv==0.13.15"]` を追加して `uv lock`
    - `default-groups` は既定の `["dev"]` のままなので、`tools` はローカルにも Vercel にも入らない
@@ -305,7 +314,7 @@ PR2 は `uv.lock` の更新だけにすると決めたので、次の作業は�
 
    ```yaml
    - name: Install uv
-     uses: astral-sh/setup-uv@v7
+     uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
      with:
        version-file: backend/uv.lock   # パスの基準（リポジトリルートか working-directory か）を要確認
        enable-cache: true
@@ -338,7 +347,7 @@ PR2 は `uv.lock` の更新だけにすると決めたので、次の作業は�
    ```
 
 5. 開いている pip の Dependabot PR を閉じる（requirements.txt の削除で自動で閉じなければ手動で）
-6. `docs/dev-notes/2026-07-25/open-dependabot-prs-review/plan.md` の「評価方針」にある requirements.txt の記述を、廃止済みに更新する
+6. ~~`docs/dev-notes/2026-07-25/open-dependabot-prs-review/plan.md` の「評価方針」にある requirements.txt の記述を、廃止済みに更新する~~ 対象外: このファイルは git の管理外だった
 7. `make fmt && make lint && make check && make test`、プレビューデプロイで 4.7 と同じ確認
 8. マージ後、GitHub → Insights → Dependency graph → Dependabot で初回実行のログを見る
    - uv エコシステムが `pyproject.toml` と `uv.lock` を検出していること
@@ -377,7 +386,8 @@ PR2 は `uv.lock` の更新だけにすると決めたので、次の作業は�
 ## 8. 残タスク（今回の 3 PR の後）
 
 - Renovate への移行: `.tool-versions`（uv / Python / Node / pnpm）と setup-uv の入力も自動更新できるようにし、`tools` グループとずれ検知のステップを廃止する
-- `astral-sh/setup-uv@v7` は README の最新例（v10.4.2）より古い。github-actions 向け Dependabot の PR 状況を確認する
+- ~~`astral-sh/setup-uv@v7` は README の最新例（v10.4.2）より古い~~ #2656 で v10.4.2 に更新し、コミット SHA で固定した
+- ほかの GitHub Actions（`actions/checkout@v7` など。backend と frontend の workflow）も、コミット SHA で固定する（別 PR）
 - backend のエラー処理の見直し（API の挙動が変わるので、uv 移行とは別の PR にする。別 PR A のエンドポイントのテストが安全網になる）
   - 「ユーザーがいない（404）」と「上流の取得に失敗した（502 など）」を分ける。現在は crud が `None` を返すと 404 になるが、`None` になるのは上流が 4xx/5xx を返したときか、接続がタイムアウトしたときだけ。上流が `[]` を返すと `ac_count_by_lang` は 200 になる
   - ルート関数ごとの `except Exception` と `isinstance(e, HTTPException)` による再送出を、例外ハンドラにまとめる
