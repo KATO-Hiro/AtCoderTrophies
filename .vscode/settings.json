@@ -21,10 +21,13 @@
     "terminal.integrated.shellIntegration.enabled": true,
     // Python settings
     "python.defaultInterpreterPath": "./backend/.venv/bin/python",
-    "python.analysis.extraPaths": [
-        "./backend"
-    ],
-    "python.analysis.typeCheckingMode": "basic",
+    // The workspace root has no pyproject.toml, so ty does not read backend/pyproject.toml here.
+    // Point it at the backend venv; the [tool.ty] rules still apply in CI (make check).
+    "ty.configuration": {
+        "environment": {
+            "python": "./backend/.venv"
+        }
+    },
     "[python]": {
         "editor.defaultFormatter": "charliermarsh.ruff",
         "editor.formatOnSave": true,

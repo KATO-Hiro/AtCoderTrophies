@@ -10,7 +10,7 @@
         // Backend: Python
         "charliermarsh.ruff",
         "ms-python.python",
-        "ms-python.mypy-type-checker",
+        "astral-sh.ty",
         // Frontend: Node.js / TypeScript
         "biomejs.biome",
         "bradlc.vscode-tailwindcss",
