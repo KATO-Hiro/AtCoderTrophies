@@ -37,6 +37,7 @@ backend の型チェックを mypy から [ty](https://docs.astral.sh/ty/) 1.4.0
   - mypy は非推奨（deprecated）を既定で報告しないので、後者は ty で初めて見つかった
 - requests 2.34.2 は型情報（`py.typed`）を同梱している。`types-requests` は mypy でも ty でも不要
 - `namespace_packages` と `explicit_package_bases` がなくても、ty は `api.*` の import を解決できる
+- mypy の `exclude = ["__pycache__", ".venv"]` は ty では不要。ty は `.venv` を既定で除外し、`src.include` の範囲外でもある。`__pycache__` は既定では除外しないが、中身は `.pyc` だけで、ty は `.py` と `.pyi` しか読まない
 - リポジトリのルートから ty を動かすと、次のようになる
   - ルートに `pyproject.toml` がないので、仮のプロジェクトとして扱う。`backend/pyproject.toml` の `[tool.ty]` は読まない
   - `backend/.venv` を見つけられず、`fastapi` などの import が 16 件エラーになる。`environment.python` で venv を指定すると 0 件になる
