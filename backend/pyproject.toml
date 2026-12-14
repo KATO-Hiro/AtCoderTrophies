@@ -27,7 +27,7 @@ dev = [
     "pytest-cov>=7.1.0",
     "pytest-recording>=0.15.0",
     "pytest-watch>=4.2.0",
-    "vcrpy>=8.5.0,<10.0.0",
+    "vcrpy>=9.4.2,<10.0.0",
     "httpx2>=2.18.1",           # Required for FastAPI TestClient (Starlette's TestClient deprecates httpx)
 
     # Compression support
