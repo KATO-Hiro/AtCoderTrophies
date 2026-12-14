@@ -18,8 +18,8 @@
 | 4 | 別 PR B（#2654） | httpx を httpx2 に切り替え（5.1） | マージ済み。Starlette の非推奨警告を pytest でエラー扱いにした |
 | 5 | 別 PR C（#2655） | `pyproject.toml` の下限を lock の版まで上げる（5.1） | マージ済み。下限 16 件を更新、lock の版は変更なし |
 | 6 | setup-uv の更新（#2656） | `astral-sh/setup-uv` を v7 から v10.4.2 へ。コミット SHA で固定（6 章） | マージ済み。`uv.lock` を `version-file` に使うには v8.3.0 以降が必要なため |
-| 7 | PR3a | requirements.txt の削除、Dependabot を pip から uv へ（6 章の手順 1、4、5） | PR 作成中 |
-| 8 | PR3b | uv 本体の固定（`tools` グループ）、CI のずれ検知、`python-version` の削除（6 章の手順 2、3） | 未着手 |
+| 7 | PR3a（#2657） | requirements.txt の削除、Dependabot を pip から uv へ（6 章の手順 1、4、5） | マージ済み。翌日の Dependabot の初回実行は未確認 |
+| 8 | PR3b | uv 本体の固定（`tools` グループ）、CI のずれ検知、`python-version` の削除（6 章の手順 2、3） | PR 作成中 |
 
 順番の理由:
 
@@ -316,7 +316,7 @@ setup-uv は、`uv.lock` を `version-file` に使える v8.3.0 以降が必要�
    - name: Install uv
      uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
      with:
-       version-file: backend/uv.lock   # パスの基準（リポジトリルートか working-directory か）を要確認
+       version-file: ${{ github.workspace }}/backend/uv.lock   # 相対パスの基準が未確認なので絶対パスにした
        enable-cache: true
        working-directory: backend
        # python-version は削除。uv が requires-python（>=3.12, <3.13）から 3.12 を選ぶ

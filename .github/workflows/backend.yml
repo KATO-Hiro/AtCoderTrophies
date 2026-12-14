@@ -16,12 +16,28 @@ jobs:
       - name: Check out Git repository
         uses: actions/checkout@v7
 
-      - name: Install uv with Python 3.12
+      - name: Install uv
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          python-version: "3.12"
+          # Use the uv version pinned in the `tools` group of uv.lock.
+          # Python is not set here: uv picks 3.12 from requires-python in pyproject.toml.
+          version-file: ${{ github.workspace }}/backend/uv.lock
           enable-cache: true
           working-directory: backend
+
+      - name: Check uv version consistency
+        working-directory: backend
+        run: |
+          lock_uv=$(uv export --only-group tools --no-hashes --frozen | sed -n 's/^uv==\([0-9.]*\).*/\1/p')
+          mise_uv=$(awk '$1 == "uv" { print $2 }' ../.tool-versions)
+          ci_uv=$(uv --version | awk '{ print $2 }')
+          echo "uv.lock (tools group): ${lock_uv:-<missing>}"
+          echo ".tool-versions:        ${mise_uv:-<missing>}"
+          echo "uv on this runner:     ${ci_uv}"
+          if [ -z "$lock_uv" ] || [ "$lock_uv" != "$mise_uv" ] || [ "$lock_uv" != "$ci_uv" ]; then
+            echo "::error::uv versions differ. Set the same version in .tool-versions and the tools group of backend/pyproject.toml."
+            exit 1
+          fi
 
       - name: Install dependencies
         working-directory: backend
