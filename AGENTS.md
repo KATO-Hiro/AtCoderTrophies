@@ -17,7 +17,7 @@ make install    # Install dependencies via uv
 make dev        # Run dev server at localhost:8000
 make fmt        # Format with ruff
 make lint       # Lint with ruff (auto-fix)
-make check      # Type check with mypy
+make check      # Type check with ty
 make test       # Run pytest with VCR cassettes
 make coverage   # Run tests with coverage report
 ```

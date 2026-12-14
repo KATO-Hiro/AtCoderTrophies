@@ -11,7 +11,7 @@ fmt: ## Format Python code
 	@uv run ruff format api/ tests/
 
 check: ## Validate type hints
-	@uv run mypy api/ tests/
+	@uv run ty check
 
 lint: ## Lint Python code
 	@uv run ruff check --fix api/ tests/

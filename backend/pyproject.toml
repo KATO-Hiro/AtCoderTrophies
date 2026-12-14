@@ -18,8 +18,7 @@ dev = [
     "ruff>=0.17.7",
 
     # Type checker
-    "mypy>=2.4.1",
-    "mypy-extensions>=1.2.0",
+    "ty>=1.4.0",
 
     # Test tools
     "pytest>=9.2.0",
@@ -80,12 +79,14 @@ ignore = [
 quote-style = "double"
 indent-style = "space"
 
-[tool.mypy]
-python_version = "3.12"
-warn_return_any = true
-warn_unused_configs = true
-disallow_untyped_defs = true
-exclude = ["__pycache__", ".venv"]
-# Resolve module name conflicts
-namespace_packages = true
-explicit_package_bases = true
+# ty reads the Python version from requires-python.
+# Missing annotations are caught by ruff's ANN rules (ty has no disallow_untyped_defs).
+[tool.ty.src]
+include = ["api", "tests"]
+
+[tool.ty.rules]
+# Counterpart of mypy's warn_return_any
+unsound-return = "error"
+
+[tool.ty.terminal]
+error-on-warning = true
