@@ -4,9 +4,6 @@
 install: ## Install dependencies
 	@uv sync --locked
 
-export-clean: ## Export dependencies to requirements.txt
-	@uv run bash scripts/update_requirements.sh
-
 dev: ## Run server in local
 	@uv run python api/main.py
 
