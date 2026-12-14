@@ -8,13 +8,13 @@
 
 ---
 
-## 0. 進み具合（2026-12-13 時点）
+## 0. 進み具合（2026-12-14 時点）
 
 | 順 | PR | 内容 | 状態 |
 | --- | --- | --- | --- |
 | 1 | PR1（#2648） | 整理: dev 依存の一本化、uv 0.13.15（4 章） | マージ済み。本番の backend で JSON の応答を確認 |
 | 2 | PR2（#2650） | 版の更新: `uv.lock` だけ（5 章） | マージ済み。マージ後の frontend の SVG は未確認 |
-| 3 | 別 PR A | エンドポイントのテストを追加（5.1） | 未着手 |
+| 3 | 別 PR A（#2652） | エンドポイントのテストを追加（5.1） | マージ済み。テスト 26 件。Codex のレビューを 2 回受けて対応済み |
 | 4 | 別 PR B | httpx を httpx2 に切り替え（5.1） | 未着手 |
 | 5 | 別 PR C | `pyproject.toml` の下限を lock の版まで上げる（5.1） | 未着手 |
 | 6 | PR3 | 移行: requirements.txt の削除、Dependabot を uv へ（6 章） | 未着手 |
@@ -378,6 +378,11 @@ PR2 は `uv.lock` の更新だけにすると決めたので、次の作業は�
 
 - Renovate への移行: `.tool-versions`（uv / Python / Node / pnpm）と setup-uv の入力も自動更新できるようにし、`tools` グループとずれ検知のステップを廃止する
 - `astral-sh/setup-uv@v7` は README の最新例（v10.4.2）より古い。github-actions 向け Dependabot の PR 状況を確認する
+- backend のエラー処理の見直し（API の挙動が変わるので、uv 移行とは別の PR にする。別 PR A のエンドポイントのテストが安全網になる）
+  - 「ユーザーがいない（404）」と「上流の取得に失敗した（502 など）」を分ける。現在は crud が `None` を返すと 404 になるが、`None` になるのは上流が 4xx/5xx を返したときか、接続がタイムアウトしたときだけ。上流が `[]` を返すと `ac_count_by_lang` は 200 になる
+  - ルート関数ごとの `except Exception` と `isinstance(e, HTTPException)` による再送出を、例外ハンドラにまとめる
+  - 404 のメッセージをそろえる（`rated_point_sum` だけ `{user} was not found.`、ほかは `Not found {user}.`）
+  - `print` を `logging` に置き換える
 
 ---
 
