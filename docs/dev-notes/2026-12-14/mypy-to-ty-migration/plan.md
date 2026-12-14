@@ -1,158 +1,69 @@
-# backend 型チェック mypy → ty 移行計画
+# backend の型チェックを mypy から ty へ移行
 
-**作成日**: 2026-12-14
-**対象**: `backend/`（FastAPI / Python 3.12 / uv）
-**移行先**: [ty](https://docs.astral.sh/ty/) 1.4.0（Astral 製。2026-12 に安定版 1.x）
+**最終更新日**: 2026-12-14
 
----
-
-## 0. 進捗
-
-- [x] PR① 事前整理（mypy のまま）: #2662 でマージ済み（2026-12-14）
-- [x] PR② ruff ANN ルールの導入: #2663 でマージ済み（2026-12-14）
-- [ ] PR③ mypy を ty に置き換え: PR 作成中。VS Code での実機確認が残っている（5.3）
+backend の型チェックを mypy から [ty](https://docs.astral.sh/ty/) 1.4.0 に移した記録である。コードと git 履歴からは読み取れない「分かった事実」「決めたことと理由」「運用」「残っていること」をまとめる。設定の中身は `backend/pyproject.toml` の `[tool.ty]` と `[tool.ruff.lint]`、手順は各 PR とコミットを参照。
 
 ---
 
-## 1. 決定事項
+## 1. 状態
 
-| 論点                                | 決定                                                         |
-| ----------------------------------- | ------------------------------------------------------------ |
-| PR 構成                             | 3 PR に分ける（並行運用期間は設けない）                      |
-| `disallow_untyped_defs` の代わり    | ruff の `ANN` ルールを有効にし、`ANN401` は除外する          |
-| `warn_return_any` の代わり          | ty の `unsound-return` を `error` にする                     |
-| warning の扱い                      | `error-on-warning = true`（warning でも CI を失敗させる）    |
-| VS Code                             | ty 拡張（`astral-sh.ty`）に全面移行し、Pylance 用の設定を消す |
-| Dependabot                          | ty を minor/patch グループから外し、単独 PR にする           |
+| PR | 内容 | 状態 |
+| --- | --- | --- |
+| #2662 | 事前整理（mypy のまま）: 不要な `# type: ignore` の削除、`types-requests` の削除、`Iterator` → `Generator` | マージ済み |
+| #2663 | ruff の `ANN` を有効化（`ANN401` は除外） | マージ済み |
+| `ty-switch` ブランチの PR | mypy → ty、`[tool.ty]`、Dependabot、VS Code、エージェント向けの文書 | レビュー中 |
 
-Dependabot で ty を分ける理由: ty の[バージョン方針](https://docs.astral.sh/ty/reference/versioning/)では、minor リリースで新しい型エラーが出ることがある。グループのままだと、ty の新しいエラーで他の依存更新まで止まる。
+### 1.1 未確認の項目
 
----
-
-## 2. 事前調査（2026-12-14、ty 1.4.0）
-
-| 確認内容                                         | 結果                                                                                   |
-| ------------------------------------------------ | -------------------------------------------------------------------------------------- |
-| 現行コードを ty で検査                           | 0 errors / 5 warnings                                                                  |
-| warning の内訳                                   | 不要な `# type: ignore` 4 件（`api/services.py:5,6,10,11`）、`deprecated` 1 件（`tests/test_endpoints.py:162`） |
-| `types-requests` は必要か                        | 不要。requests 2.34.2 は `py.typed` を同梱。外しても mypy・ty ともに通る               |
-| `mypy-extensions` の利用箇所                     | なし                                                                                   |
-| `--select ANN` での違反                          | `ANN401` 2 件のみ（`tests/test_endpoints.py:37` の `**kwargs: Any`）                   |
-| PR① の修正後                                     | mypy: Success、ty（`unsound-return` を error にした状態）: All checks passed           |
-| `namespace_packages` / `explicit_package_bases` | ty では設定なしで `api.*` の import が解決できた                                       |
-
-`deprecated` の内容: `@contextmanager` の戻り値を `Iterator[Foo]` と書くのは非推奨。`Generator[Foo]` を使う。
+- [ ] VS Code の ty 拡張で、backend の import（`fastapi`、`requests`、`api.*`）が解決できる。`ty.configuration` の `./backend/.venv` がワークスペースのルート基準で解決されるかは、文書に記載がない
+- [ ] ty の更新が、Dependabot のまとめ PR ではなく単独の PR で届く（次の ty のリリース後）
 
 ---
 
-## 3. PR① 事前整理（mypy のまま）
+## 2. 分かった事実（2026-12-14、ty 1.4.0）
 
-型チェッカーに依存しない修正を先に入れる。ty 導入時の差分を設定変更だけにするため。
+### 2.1 ty
 
-| コミット                                                                  | 変更                                                                          |
-| ------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| `refactor(backend): Remove unneeded type: ignore on requests imports`     | `api/services.py:5,6,10,11` の `# type: ignore` を削除                        |
-| `build(backend): Drop types-requests`                                     | `uv remove --group dev types-requests`（`pyproject.toml` と `uv.lock`）       |
-| `test(backend): Annotate the contextmanager helper with Generator`        | `tests/test_endpoints.py:8,163` の `Iterator` を `Generator` に変更           |
+- ty は 2026-12 に安定版（1.x）になった。[バージョン方針](https://docs.astral.sh/ty/reference/versioning/)では、patch はバグ修正だけ、minor は新しい型エラーを出すことがある
+- mypy の `disallow_untyped_defs` に当たる設定はない。注釈のない関数の中身は、既定で検査する
+- mypy の `warn_return_any` に当たるのは `unsound-return`。既定は `ignore`
+- warning は既定では終了コード 0。使われていない `# type: ignore` は warning（`unused-type-ignore-comment`）になる
+- VS Code の ty 拡張は、既定で Python 拡張の言語サーバーを無効にし、ホバーや補完も担当する（[公式](https://docs.astral.sh/ty/editors/)）
 
-確認: `cd backend && make fmt && make lint && make test`
+### 2.2 このリポジトリで確かめたこと
 
----
-
-## 4. PR② ruff ANN ルールの導入
-
-mypy の `disallow_untyped_defs` は ty にない。型注釈の漏れは ruff で検出する。
-
-```toml
-[tool.ruff.lint]
-select = [
-    # 既存のルールに追加
-    "ANN", # flake8-annotations (replaces mypy's disallow_untyped_defs)
-]
-ignore = [
-    "E501",
-    "ANN401", # Allow typing.Any (e.g. **kwargs: Any in tests)
-]
-```
-
-コミット: `build(backend): Enforce type annotations with ruff ANN rules`
-
-確認: `cd backend && make lint`（違反 0 件の見込み）
+- 移行前のコードを ty にかけると、0 errors / 5 warnings だった。内訳は、不要な `# type: ignore` 4 件と、`@contextmanager` の戻り値を `Iterator` と書く非推奨 1 件
+  - mypy は非推奨（deprecated）を既定で報告しないので、後者は ty で初めて見つかった
+- requests 2.34.2 は型情報（`py.typed`）を同梱している。`types-requests` は mypy でも ty でも不要
+- `namespace_packages` と `explicit_package_bases` がなくても、ty は `api.*` の import を解決できる
+- リポジトリのルートから ty を動かすと、次のようになる
+  - ルートに `pyproject.toml` がないので、仮のプロジェクトとして扱う。`backend/pyproject.toml` の `[tool.ty]` は読まない
+  - `backend/.venv` を見つけられず、`fastapi` などの import が 16 件エラーになる。`environment.python` で venv を指定すると 0 件になる
+  - `api.*` は venv に editable install されているので、venv さえ見つかれば解決できる
+- `uv add` / `uv remove` は、`pyproject.toml` の dev 依存リストにあるグループ間の空行も消す
 
 ---
 
-## 5. PR③ mypy を ty に置き換え
+## 3. 決定事項と理由
 
-### 5.1 コミット
-
-| コミット                                                   | 変更                                                                                                  |
-| ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `build(backend): Replace mypy with ty`                     | `uv remove --group dev mypy mypy-extensions` → `uv add --group dev "ty>=1.4.0"`                       |
-| `build(backend): Move type checker settings to tool.ty`    | `[tool.mypy]` を削除し `[tool.ty.*]` を追加（5.2）。`Makefile` の `check` を `uv run ty check` に変更 |
-| `ci: Give ty its own Dependabot PR`                        | `.github/dependabot.yml` の `exclude-patterns` に `ty` を追加し、コメントを更新                       |
-| `chore: Switch the VS Code type checker to ty`             | 5.3 を参照                                                                                            |
-| `docs: Replace mypy with ty in agent docs`                 | `AGENTS.md:20`、`.claude/rules/backend.md:7` の mypy を ty と ruff ANN に書き換え                     |
-
-CI（`.github/workflows/backend.yml`）は `make check` を呼ぶだけなので変更しない。
-
-注意: `uv add` / `uv remove` は `pyproject.toml` の dev 依存リストのグループ間の空行も消す（PR① で確認）。実行後に空行を手で戻し、差分を依存の行だけにする。
-
-### 5.2 `[tool.ty]` 設定
-
-```toml
-[tool.ty.src]
-include = ["api", "tests"]
-
-[tool.ty.rules]
-# Counterpart of mypy's warn_return_any
-unsound-return = "error"
-
-[tool.ty.terminal]
-error-on-warning = true
-```
-
-mypy の各設定の行き先:
-
-| mypy                                            | ty での扱い                                                          |
-| ----------------------------------------------- | -------------------------------------------------------------------- |
-| `python_version = "3.12"`                       | 不要。ty は `requires-python` から 3.12 を使う                       |
-| `warn_return_any`                               | `unsound-return = "error"`                                           |
-| `warn_unused_configs`                           | 不要。ty は未知の設定キーをエラーにする                              |
-| `disallow_untyped_defs`                         | ruff `ANN`（PR②）                                                    |
-| `exclude`                                       | 不要。`src.include` で対象を `api` と `tests` に絞る                 |
-| `namespace_packages` / `explicit_package_bases` | 不要（事前調査で確認済み）                                           |
-
-`src.include` を設定に書くので、`make check` も VS Code も同じ範囲を検査する。
-
-### 5.3 VS Code
-
-- `.vscode/extensions.json`: `ms-python.mypy-type-checker` を `astral-sh.ty` に置き換える
-- `.vscode/settings.json`: Pylance 用の `python.analysis.typeCheckingMode` と `python.analysis.extraPaths` を削除する
-- ty 拡張は既定で `python.languageServer` を `"None"` にし、ホバーと補完も担当する（[公式](https://docs.astral.sh/ty/editors/)）
-
-リポジトリのルートに `pyproject.toml` がないため、ルートから ty を動かすと次のようになる（CLI で確認）:
-
-- `backend/.venv` を見つけられず、fastapi などの import が 16 件エラーになる。`environment.python` を指定すると 0 件になる
-- `api.*` は venv に editable install されているので、venv さえ見つかれば解決できる
-- `backend/pyproject.toml` の `[tool.ty]` は読まれない
-
-そこで `settings.json` に `ty.configuration` で `environment.python` だけを指定する。`unsound-return` と `error-on-warning` はエディタでは効かず、CI（`make check`）でだけ効く。
-
-**要確認**: VS Code の ty 拡張で、`./backend/.venv` という相対パスがワークスペースのルート基準で解決されるかを実機で確かめる（ドキュメントに記載なし）。
-
-### 5.4 変更しないもの
-
-- `backend/.gitignore` の `.mypy_cache/` などの行（GitHub の Python テンプレート由来）
-- 過去の `docs/dev-notes/` 内の mypy の記述（当時の記録）
-
-確認: `cd backend && make install && make fmt && make lint && make check && make test`
+| 決定 | 理由 |
+| --- | --- |
+| 3 つの PR に分け、mypy と ty の並行運用はしない | 移行前の時点で ty の error が 0 件だった。型チェッカーに依存しない修正を先に入れ、切り替えの PR を設定の変更だけにする |
+| 型注釈の漏れは ruff の `ANN` で検出し、`ANN401` は除外する | ty に `disallow_untyped_defs` がない。テストで `**kwargs: Any` と `-> Any` を使っている |
+| `unsound-return` を `error` にする | mypy の `warn_return_any` と同じ検査を残す |
+| `error-on-warning = true` | mypy と同じく、指摘が 1 件でもあれば CI を落とす。不要な `# type: ignore` や非推奨 API の利用もこれで止まる |
+| Python の版は `[tool.ty]` に書かない | ty は `requires-python` から 3.12 を読む |
+| 検査対象は `src.include = ["api", "tests"]` で設定に書く | `make check` と VS Code で範囲をそろえる |
+| ty は dev 依存として `uv.lock` で版を固定し、`uvx` では動かさない | ローカルと CI で同じ版を使い、Dependabot で更新する |
+| ty は Dependabot のまとめ PR から外し、単独の PR にする | ty の minor 更新で新しいエラーが出ても、ほかの依存の更新を止めない |
+| VS Code は ty 拡張に全面移行し、`ty.configuration` では `environment.python` だけを指定する | ルートからは venv が見つからない（2.2）。ルールまで書くと設定が 2 か所になるので、`unsound-return` と `error-on-warning` は CI（`make check`）でだけ効かせる |
+| `backend/.gitignore` の mypy の行と、過去の `docs/dev-notes/` の mypy の記述は残す | 前者は GitHub の Python テンプレート由来、後者は当時の記録 |
 
 ---
 
-## 6. 見積もり
+## 4. 運用
 
-| PR  | 目安                                         |
-| --- | -------------------------------------------- |
-| ①   | 15 分                                        |
-| ②   | 10 分                                        |
-| ③   | 45 分（VS Code の実機確認が長引けば 1.5 時間） |
+- ty の Dependabot PR で CI が落ちたら、まず新しい診断を直す。直せないものは、`[tool.ty.rules]` でそのルールだけを下げ、理由をコメントに書く
+- `uv add` / `uv remove` で dev 依存を変えたら、消えたグループ間の空行を手で戻し、差分を依存の行だけにする
+- エディタでは `[tool.ty]` のルールが効かない。push の前に `make check` を通す
