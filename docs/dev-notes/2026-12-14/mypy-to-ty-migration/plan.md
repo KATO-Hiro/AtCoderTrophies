@@ -10,7 +10,7 @@
 
 - [x] PR① 事前整理（mypy のまま）: #2662 でマージ済み（2026-12-14）
 - [x] PR② ruff ANN ルールの導入: #2663 でマージ済み（2026-12-14）
-- [ ] PR③ mypy を ty に置き換え
+- [ ] PR③ mypy を ty に置き換え: PR 作成中。VS Code での実機確認が残っている（5.3）
 
 ---
 
@@ -130,7 +130,15 @@ mypy の各設定の行き先:
 - `.vscode/settings.json`: Pylance 用の `python.analysis.typeCheckingMode` と `python.analysis.extraPaths` を削除する
 - ty 拡張は既定で `python.languageServer` を `"None"` にし、ホバーと補完も担当する（[公式](https://docs.astral.sh/ty/editors/)）
 
-**要確認**: リポジトリのルートに `pyproject.toml` がない。VS Code をルートで開いたとき、ty 拡張が `backend/pyproject.toml` と `backend/.venv` を見つけて `api.*` の import を解決できるかを実機で確かめる。解決できなければ、`settings.json` に ty 拡張の設定（`ty.configuration` など）を足す。
+リポジトリのルートに `pyproject.toml` がないため、ルートから ty を動かすと次のようになる（CLI で確認）:
+
+- `backend/.venv` を見つけられず、fastapi などの import が 16 件エラーになる。`environment.python` を指定すると 0 件になる
+- `api.*` は venv に editable install されているので、venv さえ見つかれば解決できる
+- `backend/pyproject.toml` の `[tool.ty]` は読まれない
+
+そこで `settings.json` に `ty.configuration` で `environment.python` だけを指定する。`unsound-return` と `error-on-warning` はエディタでは効かず、CI（`make check`）でだけ効く。
+
+**要確認**: VS Code の ty 拡張で、`./backend/.venv` という相対パスがワークスペースのルート基準で解決されるかを実機で確かめる（ドキュメントに記載なし）。
 
 ### 5.4 変更しないもの
 
