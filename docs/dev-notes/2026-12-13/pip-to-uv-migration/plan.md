@@ -378,6 +378,11 @@ PR2 は `uv.lock` の更新だけにすると決めたので、次の作業は�
 
 - Renovate への移行: `.tool-versions`（uv / Python / Node / pnpm）と setup-uv の入力も自動更新できるようにし、`tools` グループとずれ検知のステップを廃止する
 - `astral-sh/setup-uv@v7` は README の最新例（v10.4.2）より古い。github-actions 向け Dependabot の PR 状況を確認する
+- backend のエラー処理の見直し（API の挙動が変わるので、uv 移行とは別の PR にする。別 PR A のエンドポイントのテストが安全網になる）
+  - 「ユーザーがいない（404）」と「上流の取得に失敗した（502 など）」を分ける。現在は crud が `None` を返すと 404 になるが、`None` になるのは上流が 4xx/5xx を返したときか、接続がタイムアウトしたときだけ。上流が `[]` を返すと `ac_count_by_lang` は 200 になる
+  - ルート関数ごとの `except Exception` と `isinstance(e, HTTPException)` による再送出を、例外ハンドラにまとめる
+  - 404 のメッセージをそろえる（`rated_point_sum` だけ `{user} was not found.`、ほかは `Not found {user}.`）
+  - `print` を `logging` に置き換える
 
 ---
 
