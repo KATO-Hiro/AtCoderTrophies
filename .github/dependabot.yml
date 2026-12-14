@@ -27,7 +27,8 @@ updates:
       minor-and-patch:
         patterns: ["*"]
         # uv itself gets its own PR, because .tool-versions must be updated alongside it.
-        exclude-patterns: ["uv"]
+        # ty gets its own PR, because its minor releases may report new type errors.
+        exclude-patterns: ["uv", "ty"]
         update-types: ["minor", "patch"]
 
   - package-ecosystem: "github-actions"
