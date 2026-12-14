@@ -2,13 +2,13 @@ from json import JSONDecodeError
 from typing import Any
 
 from fastapi import status
-from requests.exceptions import ConnectTimeout  # type: ignore
-from requests.models import Response  # type: ignore
+from requests.exceptions import ConnectTimeout
+from requests.models import Response
 
 
 def fetch_api(url: str) -> Response | None:
-    import requests  # type: ignore
-    from requests.adapters import HTTPAdapter  # type: ignore
+    import requests
+    from requests.adapters import HTTPAdapter
     from urllib3.util import Retry
 
     # See:

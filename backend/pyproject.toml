@@ -20,7 +20,6 @@ dev = [
     # Type checker
     "mypy>=2.4.1",
     "mypy-extensions>=1.2.0",
-    "types-requests>=2.33.0.20261030",
 
     # Test tools
     "pytest>=9.2.0",
