@@ -18,8 +18,7 @@ dev = [
     "ruff>=0.17.7",
 
     # Type checker
-    "mypy>=2.4.1",
-    "mypy-extensions>=1.2.0",
+    "ty>=1.4.0",
 
     # Test tools
     "pytest>=9.2.0",
