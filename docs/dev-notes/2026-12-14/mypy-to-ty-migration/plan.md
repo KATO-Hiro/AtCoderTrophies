@@ -8,7 +8,7 @@
 
 ## 0. 進捗
 
-- [ ] PR① 事前整理（mypy のまま）
+- [x] PR① 事前整理（mypy のまま）: #2662 でマージ済み（2026-12-14）
 - [ ] PR② ruff ANN ルールの導入
 - [ ] PR③ mypy を ty に置き換え
 
@@ -94,6 +94,8 @@ ignore = [
 | `docs: Replace mypy with ty in agent docs`                 | `AGENTS.md:20`、`.claude/rules/backend.md:7` の mypy を ty と ruff ANN に書き換え                     |
 
 CI（`.github/workflows/backend.yml`）は `make check` を呼ぶだけなので変更しない。
+
+注意: `uv add` / `uv remove` は `pyproject.toml` の dev 依存リストのグループ間の空行も消す（PR① で確認）。実行後に空行を手で戻し、差分を依存の行だけにする。
 
 ### 5.2 `[tool.ty]` 設定
 
