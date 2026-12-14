@@ -141,7 +141,7 @@ dev = [
     { name = "ruff", specifier = ">=0.17.7" },
     { name = "types-requests", specifier = ">=2.33.0.20261030" },
     { name = "uvicorn", extras = ["standard"], specifier = ">=0.56.0" },
-    { name = "vcrpy", specifier = ">=8.5.0,<10.0.0" },
+    { name = "vcrpy", specifier = ">=9.4.2,<10.0.0" },
 ]
 tools = [{ name = "uv", specifier = "==0.13.15" }]
 
