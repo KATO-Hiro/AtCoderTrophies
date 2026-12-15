@@ -1,5 +1,4 @@
 import Container from '@mui/material/Container';
-/* eslint-disable @typescript-eslint/restrict-template-expressions */
 import { type ReactElement, useRef, useState } from 'react';
 
 import MiddleDivider from '../components/MiddleDivider/MiddleDivider';

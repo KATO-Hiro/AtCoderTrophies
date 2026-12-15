@@ -67,7 +67,6 @@ export class AcceptedCountByLanguageList {
 
   constructor() {
     // HACK: The following settings might not be good.
-    // eslint-disable-next-line no-restricted-syntax
     for (const language of Object.values(SupportedLanguages)) {
       this.languageList.set(language, 0);
     }

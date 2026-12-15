@@ -1,4 +1,3 @@
-/* eslint-disable camelcase */
 import type { AcceptedCountAPI } from './AcceptedCountAPI';
 import type { AcceptedCountByLanguageAPI } from './AcceptedCountByLanguageAPI';
 import type { LongestStreakAPI } from './LongestStreakAPI';

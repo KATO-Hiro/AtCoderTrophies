@@ -30,7 +30,6 @@ const roboto = Roboto({
 const clientSideEmotionCache = createEmotionCache();
 
 function MyApp(props: MyAppProps): ReactElement {
-  /* eslint-disable-next-line @typescript-eslint/no-unsafe-assignment */
   const { Component, emotionCache = clientSideEmotionCache, pageProps } = props;
 
   usePageView();
@@ -59,6 +58,5 @@ export default MyApp;
 
 MyApp.propTypes = {
   Component: PropTypes.elementType.isRequired,
-  /* eslint-disable-next-line react/forbid-prop-types */
   pageProps: PropTypes.object.isRequired,
 };

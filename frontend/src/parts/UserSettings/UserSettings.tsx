@@ -106,7 +106,6 @@ function UserSettings(props: UserSettingsProps): ReactElement {
               variant='standard'
               onChange={onChange}
             >
-              {/* eslint-disable-next-line @typescript-eslint/no-unsafe-call */}
               {backgroundThemes().map((option: { [key: string]: string }) => (
                 <MenuItem key={option.value} value={option.value}>
                   {option.label}
@@ -163,7 +162,6 @@ function UserSettings(props: UserSettingsProps): ReactElement {
                       onChange={onChange}
                       inputProps={{}}
                     >
-                      {/* eslint-disable-next-line @typescript-eslint/no-unsafe-call */}
                       {rankRanges().map((option: { [key: string]: string }) => (
                         <MenuItem key={option.label} value={option.value}>
                           {option.label}

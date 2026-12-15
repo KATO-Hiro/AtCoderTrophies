@@ -69,7 +69,6 @@ export default class AtCoderProblemsAPIClient {
     if (acceptedCountByLanguageAPI !== null) {
       const languages = acceptedCountByLanguageAPI;
 
-      // eslint-disable-next-line no-restricted-syntax
       for (const aLanguage of Object.values(languages)) {
         const { language, count } = aLanguage;
 

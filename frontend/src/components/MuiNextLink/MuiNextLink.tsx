@@ -1,5 +1,3 @@
-/* eslint-disable react/jsx-props-no-spreading */
-
 import MuiLink from '@mui/material/Link';
 import clsx from 'clsx';
 import type { LinkProps as NextLinkProps } from 'next/link';
@@ -10,7 +8,8 @@ import * as React from 'react';
 type MuiLinkProps = React.ComponentProps<typeof MuiLink>;
 
 interface NextLinkComposedProps
-  extends Omit<React.AnchorHTMLAttributes<HTMLAnchorElement>, 'href'>,
+  extends
+    Omit<React.AnchorHTMLAttributes<HTMLAnchorElement>, 'href'>,
     Omit<NextLinkProps, 'href' | 'as' | 'passHref' | 'onMouseEnter' | 'onClick' | 'onTouchStart'> {
   to: NextLinkProps['href'];
   linkAs?: NextLinkProps['as'];

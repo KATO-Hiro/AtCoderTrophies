@@ -1,5 +1,3 @@
-/* eslint-disable react/jsx-props-no-spreading */
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import createEmotionServer from '@emotion/server/create-instance';
 import Document, {
   type DocumentContext,
@@ -85,14 +83,13 @@ export default class MyDocument extends Document {
 
     const cache = createEmotionCache();
     // HACK: This solution is not good.
-    /* eslint-disable-next-line @typescript-eslint/unbound-method */
     const { extractCriticalToChunks } = createEmotionServer(cache);
 
     ctx.renderPage = () =>
       originalRenderPage({
-        // biome-ignore lint/suspicious/noExplicitAny: Emotion integration requires flexible typing
+        // oxlint-disable-next-line typescript/no-explicit-any -- Emotion integration requires flexible typing
         enhanceApp: (App: any) =>
-          // biome-ignore lint/suspicious/noExplicitAny: Emotion integration requires flexible typing
+          // oxlint-disable-next-line typescript/no-explicit-any -- Emotion integration requires flexible typing
           function EnhanceApp(props: any) {
             return <App emotionCache={cache} {...props} />;
           },
@@ -106,8 +103,7 @@ export default class MyDocument extends Document {
       <style
         data-emotion={`${style.key} ${style.ids.join(' ')}`}
         key={style.key}
-        // eslint-disable-next-line react/no-danger
-        // biome-ignore lint/security/noDangerouslySetInnerHtml: Emotion CSS styles are trusted content
+        // oxlint-disable-next-line react/no-danger -- Emotion CSS styles are trusted content
         dangerouslySetInnerHTML={{ __html: style.css }}
       />
     ));

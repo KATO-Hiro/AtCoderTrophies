@@ -6,10 +6,10 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "biome check src",
-    "lint:fix": "biome check --write src",
-    "format": "biome format --write src",
-    "check": "biome ci src"
+    "lint": "vp check src",
+    "lint:fix": "vp check --fix src",
+    "format": "vp fmt --write src",
+    "check": "vp check src"
   },
   "dependencies": {
     "@emotion/cache": "^11.14.0",
@@ -44,17 +44,17 @@
     "unified": "10.1.2"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.11",
     "@types/gtag.js": "^0.0.13",
     "@types/node": "^26.0.0",
     "@types/react": "^19.2.7",
     "@types/react-dom": "^19.2.3",
     "ts-node": "^10.2.0",
     "tslib": "^2.3.1",
-    "typescript": "^5.9.2"
+    "typescript": "^5.9.2",
+    "vite-plus": "1.10.0"
   },
   "engines": {
-    "node": ">=22.0.0",
+    "node": "^22.18.0 || ^24.11.0 || >=26.0.0",
     "pnpm": ">=12.29.0"
   },
   "packageManager": "pnpm@12.29.0"

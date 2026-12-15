@@ -560,7 +560,6 @@ export const backgroundThemes = (): Array<{ [key: string]: string }> => {
   const themes: Array<{ [key: string]: string }> = [];
 
   // TODO: The following code needs to be rewritten to be simpler.
-  // eslint-disable-next-line no-restricted-syntax
   for (const color of Object.keys(COLORS)) {
     const theme = {
       value: color,
