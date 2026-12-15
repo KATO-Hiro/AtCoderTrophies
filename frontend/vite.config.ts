@@ -1,6 +1,10 @@
 import { defineConfig } from 'vite-plus';
 
 export default defineConfig({
+  test: {
+    environment: 'node',
+    include: ['src/**/*.test.ts'],
+  },
   lint: {
     plugins: ['eslint', 'typescript', 'unicorn', 'oxc', 'react'],
     options: {
