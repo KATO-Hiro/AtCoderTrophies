@@ -42,5 +42,6 @@ NoviSteps は 22 → 24 と 24 → 26 を別 PR で実施している。CI、開
 ## 24 → 26 の検証記録
 
 - macOS の新規作業ディレクトリで Node.js 26.13.1 と pnpm 12.29.0 を使い、frozen lockfile インストール、本番ビルド、フォーマットと lint のチェック、単体テスト6件が成功した。
-- GitHub Actions の frontend ジョブは Node.js 24.x と 26.x の両方で成功した。
-- 残りは Vercel の Node.js 26 Preview でビルドと Function の実バージョンを確認し、API の 200・404 と初回表示を比較すること。
+- GitHub Actions の frontend ジョブは Node.js 24.x と 26.x の両方で成功した。[CI 実行結果](https://github.com/KATO-Hiro/AtCoderTrophies/actions/runs/49548491368)
+- PR #2677 の Vercel frontend Preview はデプロイに成功した。既知ユーザーで 200 と SVG、不在ユーザーで 404 を確認し、両方の Content-Type と Cache-Control は Node.js 22 本番と一致した。初回表示の歪みは悪化していなかった。[PR #2677](https://github.com/KATO-Hiro/AtCoderTrophies/pull/2677)
+- Preview のビルドと Function が実際に Node.js 26 を使用していることは、Vercel のデプロイ情報とログで確認する。
