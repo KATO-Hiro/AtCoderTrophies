@@ -32,6 +32,7 @@ pnpm lint       # Vite+ formatting and lint check
 pnpm lint:fix   # Format and apply safe lint fixes
 pnpm format     # Oxfmt through Vite+
 pnpm check      # CI formatting and lint checks
+pnpm test       # Run frontend unit tests with Vite+
 ```
 
 ### Single backend test

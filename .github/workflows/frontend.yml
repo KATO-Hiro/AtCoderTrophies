@@ -46,10 +46,9 @@ jobs:
         run: |
           pnpm check
 
-      # TODO: Test
-      # - name: Test
-      #   working-directory: frontend
-      #   run: |
-      #     yarn test
+      - name: Test
+        working-directory: frontend
+        run: |
+          pnpm test
 
       # TODO: Integration Test

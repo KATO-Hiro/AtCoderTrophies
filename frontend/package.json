@@ -9,7 +9,8 @@
     "lint": "vp check src",
     "lint:fix": "vp check --fix src",
     "format": "vp fmt --write src",
-    "check": "vp check src"
+    "check": "vp check src",
+    "test": "vp test"
   },
   "dependencies": {
     "@emotion/cache": "^11.14.0",
