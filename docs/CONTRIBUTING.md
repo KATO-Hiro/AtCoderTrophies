@@ -123,8 +123,9 @@ Open localhost from your browser.
 
 ### Format and Lint
 
-GitHub Action will check if the code base is formatted by `prettier`. Please make sure that your change is formatted before sending a pull request. You can format the code base like the following:
+GitHub Actions runs `pnpm check` from `frontend` to check formatting with Oxfmt and lint with Oxlint through Vite+. Run these commands from `frontend` before opening a pull request.
 
 ```terminal
 pnpm lint:fix
+pnpm check
 ```

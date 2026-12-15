@@ -22,7 +22,7 @@ const GoogleAnalytics = (): ReactElement => {
           <Script
             id={gtagInitId}
             strategy='afterInteractive'
-            // biome-ignore lint/security/noDangerouslySetInnerHtml: Google Analytics initialization script is trusted content
+            // oxlint-disable-next-line react/no-danger -- Google Analytics initialization script is trusted content
             dangerouslySetInnerHTML={{
               __html: `
             window.dataLayer = window.dataLayer || [];

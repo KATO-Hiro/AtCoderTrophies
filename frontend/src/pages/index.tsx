@@ -1,5 +1,4 @@
 import Container from '@mui/material/Container';
-/* eslint-disable @typescript-eslint/restrict-template-expressions */
 import { type ReactElement, useRef, useState } from 'react';
 
 import MiddleDivider from '../components/MiddleDivider/MiddleDivider';
@@ -48,18 +47,10 @@ export default function Home(): ReactElement {
   // See:
   // https://zenn.dev/enish/articles/5cc332d3eeb1a7
   const inputRef = useRef<HTMLInputElement>(null);
-  const [inputError, setInputError] = useState(false);
+  const [validationMessage, setValidationMessage] = useState('');
 
   const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    if (inputRef.current) {
-      const ref = inputRef.current;
-
-      if (!ref.validity.valid) {
-        setInputError(true);
-      } else {
-        setInputError(false);
-      }
-    }
+    setValidationMessage(inputRef.current?.validationMessage ?? '');
 
     const { name, value } = event.target;
     setQueryParameters({ ...queryParameters, [name]: value });
@@ -99,7 +90,7 @@ export default function Home(): ReactElement {
       <UserSettings
         queryParameters={queryParameters}
         inputRef={inputRef}
-        inputError={inputError}
+        validationMessage={validationMessage}
         onChange={handleChange}
         onSwitchChange={handleSwitchChange}
         onClick={handleClick}

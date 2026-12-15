@@ -45,22 +45,40 @@
     "debug.javascript.defaultRuntimeExecutable": {
         "pwa-node": "${env:HOME}/.local/share/mise/shims/node"
     },
+    "oxc.disableNestedConfig": true,
+    "oxc.fmt.disableNestedConfig": true,
     "[typescript]": {
-        "editor.defaultFormatter": "biomejs.biome"
+        "editor.defaultFormatter": "oxc.oxc-vscode",
+        "editor.codeActionsOnSave": {
+            "source.organizeImports": "never",
+            "source.fixAll.oxc": "explicit"
+        }
     },
     "[typescriptreact]": {
-        "editor.defaultFormatter": "biomejs.biome"
+        "editor.defaultFormatter": "oxc.oxc-vscode",
+        "editor.codeActionsOnSave": {
+            "source.organizeImports": "never",
+            "source.fixAll.oxc": "explicit"
+        }
     },
     "[javascript]": {
-        "editor.defaultFormatter": "biomejs.biome"
+        "editor.defaultFormatter": "oxc.oxc-vscode",
+        "editor.codeActionsOnSave": {
+            "source.organizeImports": "never",
+            "source.fixAll.oxc": "explicit"
+        }
     },
     "[javascriptreact]": {
-        "editor.defaultFormatter": "biomejs.biome"
+        "editor.defaultFormatter": "oxc.oxc-vscode",
+        "editor.codeActionsOnSave": {
+            "source.organizeImports": "never",
+            "source.fixAll.oxc": "explicit"
+        }
     },
     "[json]": {
-        "editor.defaultFormatter": "biomejs.biome"
+        "editor.defaultFormatter": "vscode.json-language-features"
     },
     "[jsonc]": {
-        "editor.defaultFormatter": "biomejs.biome"
+        "editor.defaultFormatter": "vscode.json-language-features"
     }
 }

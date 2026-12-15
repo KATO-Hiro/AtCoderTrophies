@@ -3,6 +3,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+
 import matter from 'gray-matter';
 import rehypeDocument from 'rehype-document';
 import rehypeFormat from 'rehype-format';
@@ -40,7 +41,6 @@ export async function getMarkdownData(id: string): Promise<Markdown> {
     .use(rehypeSanitize)
     .use(rehypeVideo, { details: false })
     .use(rehypeStringify)
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-call
     .process(await read(fullPath));
 
   // Remove file name.

@@ -5,7 +5,7 @@ import type { QueryParametersProps } from './QueryParametersProps';
 export type UserSettingsProps = {
   queryParameters: QueryParametersProps;
   inputRef: RefObject<HTMLInputElement | null>;
-  inputError: boolean;
+  validationMessage: string;
   onChange: (event: React.ChangeEvent<HTMLInputElement>) => void;
   onSwitchChange: (event: React.ChangeEvent<HTMLInputElement>) => void;
   onClick: () => void;

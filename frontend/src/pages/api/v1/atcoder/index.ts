@@ -1,4 +1,5 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
+
 import TrophyFrame from '../../../../components/TrophyFrame/TrophyFrame';
 import UserInfo from '../../../../components/UserInfo/UserInfo';
 import {

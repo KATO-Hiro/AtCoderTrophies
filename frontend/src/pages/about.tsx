@@ -19,7 +19,7 @@ function AboutPage({
     <Container maxWidth='md'>
       <h1>About</h1>
       <article className='markdown-body'>
-        {/* biome-ignore lint/security/noDangerouslySetInnerHtml: Markdown content is processed server-side and trusted */}
+        {/* oxlint-disable-next-line react/no-danger -- Markdown content is processed server-side and trusted */}
         <div dangerouslySetInnerHTML={{ __html: markdownData.contentHtml }} />
       </article>
     </Container>
