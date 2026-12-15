@@ -183,10 +183,12 @@ function UserSettings(props: UserSettingsProps): ReactElement {
                         inputLabel: { shrink: true },
                       }}
                       variant='standard'
-                      onInput={(e: React.ChangeEvent<HTMLInputElement>) => {
-                        e.target.value = Math.max(
+                      onInput={({ target }) => {
+                        if (!(target instanceof HTMLInputElement)) return;
+
+                        target.value = Math.max(
                           SIZE_MIN,
-                          Math.min(SIZE_MAX, parseInt(e.target.value, 10)),
+                          Math.min(SIZE_MAX, parseInt(target.value, 10)),
                         )
                           .toString()
                           .slice(0, 30);
@@ -208,10 +210,12 @@ function UserSettings(props: UserSettingsProps): ReactElement {
                         inputLabel: { shrink: true },
                       }}
                       variant='standard'
-                      onInput={(e: React.ChangeEvent<HTMLInputElement>) => {
-                        e.target.value = Math.max(
+                      onInput={({ target }) => {
+                        if (!(target instanceof HTMLInputElement)) return;
+
+                        target.value = Math.max(
                           SIZE_MIN,
-                          Math.min(SIZE_MAX, parseInt(e.target.value, 10)),
+                          Math.min(SIZE_MAX, parseInt(target.value, 10)),
                         )
                           .toString()
                           .slice(0, 30);
@@ -233,10 +237,12 @@ function UserSettings(props: UserSettingsProps): ReactElement {
                         inputLabel: { shrink: true },
                       }}
                       variant='standard'
-                      onInput={(e: React.ChangeEvent<HTMLInputElement>) => {
-                        e.target.value = Math.max(
+                      onInput={({ target }) => {
+                        if (!(target instanceof HTMLInputElement)) return;
+
+                        target.value = Math.max(
                           MARGIN_MIN,
-                          Math.min(MARGIN_MAX, parseInt(e.target.value, 10)),
+                          Math.min(MARGIN_MAX, parseInt(target.value, 10)),
                         )
                           .toString()
                           .slice(0, 30);
@@ -258,10 +264,12 @@ function UserSettings(props: UserSettingsProps): ReactElement {
                         inputLabel: { shrink: true },
                       }}
                       variant='standard'
-                      onInput={(e: React.ChangeEvent<HTMLInputElement>) => {
-                        e.target.value = Math.max(
+                      onInput={({ target }) => {
+                        if (!(target instanceof HTMLInputElement)) return;
+
+                        target.value = Math.max(
                           MARGIN_MIN,
-                          Math.min(MARGIN_MAX, parseInt(e.target.value, 10)),
+                          Math.min(MARGIN_MAX, parseInt(target.value, 10)),
                         )
                           .toString()
                           .slice(0, 30);
