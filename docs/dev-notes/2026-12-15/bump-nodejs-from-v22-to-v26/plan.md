@@ -38,3 +38,9 @@ NoviSteps は 22 → 24 と 24 → 26 を別 PR で実施している。CI、開
 - macOS の新規作業ディレクトリで Node.js 22.22.0 と 24.13.1 を検証した。両方とも pnpm 12.29.0 で frozen lockfile インストール、本番ビルド、フォーマットと lint のチェック、単体テスト6件が成功した。
 - GitHub Actions の frontend ジョブは Node.js 22.x と 24.x の両方で成功した。
 - Vercel の Node.js 24 Preview でビルドと実行が成功した。既知ユーザーの SVG 表示と不在ユーザーの 404 を確認し、初回表示の歪みは Node.js 22 本番より悪化していなかった。
+
+## 24 → 26 の検証記録
+
+- macOS の新規作業ディレクトリで Node.js 26.13.1 と pnpm 12.29.0 を使い、frozen lockfile インストール、本番ビルド、フォーマットと lint のチェック、単体テスト6件が成功した。
+- GitHub Actions の frontend ジョブは Node.js 24.x と 26.x の両方で成功した。
+- 残りは Vercel の Node.js 26 Preview でビルドと Function の実バージョンを確認し、API の 200・404 と初回表示を比較すること。
