@@ -12,6 +12,10 @@ AtCoderTrophies — A web application that generates SVG trophy badges based on 
 
 After implementation, keep the plan focused on what the code doesn’t show: decisions and their rationale, verification results, and remaining tasks.
 
+## Commits
+
+Commit incrementally, with each commit covering one meaningful, self-contained change.
+
 ## Commands
 
 ### Backend (`cd backend`)
