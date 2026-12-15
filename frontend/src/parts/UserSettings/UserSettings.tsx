@@ -84,12 +84,14 @@ function UserSettings(props: UserSettingsProps): ReactElement {
               placeholder='chokudai'
               variant='standard'
               onChange={onChange}
-              InputProps={{
-                startAdornment: (
-                  <InputAdornment position='start'>
-                    <AccountCircle />
-                  </InputAdornment>
-                ),
+              slotProps={{
+                input: {
+                  startAdornment: (
+                    <InputAdornment position='start'>
+                      <AccountCircle />
+                    </InputAdornment>
+                  ),
+                },
               }}
             />
           </StyledGrid>
@@ -143,9 +145,7 @@ function UserSettings(props: UserSettingsProps): ReactElement {
                       variant='standard'
                       onChange={onChange}
                       error={inputError}
-                      inputProps={{
-                        pattern: COMMA_SEPARATED,
-                      }}
+                      slotProps={{ htmlInput: { pattern: COMMA_SEPARATED } }}
                       inputRef={inputRef}
                       helperText={validationMessage}
                     ></TextField>
@@ -161,7 +161,6 @@ function UserSettings(props: UserSettingsProps): ReactElement {
                       label='Filter by rank'
                       variant='standard'
                       onChange={onChange}
-                      inputProps={{}}
                     >
                       {rankRanges().map((option: { [key: string]: string }) => (
                         <MenuItem key={option.label} value={option.value}>
@@ -179,11 +178,9 @@ function UserSettings(props: UserSettingsProps): ReactElement {
                       value={cabinetRow}
                       label='Row'
                       type='number'
-                      InputProps={{
-                        inputProps: { min: SIZE_MIN, max: SIZE_MAX },
-                      }}
-                      InputLabelProps={{
-                        shrink: true,
+                      slotProps={{
+                        htmlInput: { min: SIZE_MIN, max: SIZE_MAX },
+                        inputLabel: { shrink: true },
                       }}
                       variant='standard'
                       onInput={(e: React.ChangeEvent<HTMLInputElement>) => {
@@ -206,11 +203,9 @@ function UserSettings(props: UserSettingsProps): ReactElement {
                       value={cabinetColumn}
                       label='Column'
                       type='number'
-                      InputProps={{
-                        inputProps: { min: SIZE_MIN, max: SIZE_MAX },
-                      }}
-                      InputLabelProps={{
-                        shrink: true,
+                      slotProps={{
+                        htmlInput: { min: SIZE_MIN, max: SIZE_MAX },
+                        inputLabel: { shrink: true },
                       }}
                       variant='standard'
                       onInput={(e: React.ChangeEvent<HTMLInputElement>) => {
@@ -233,11 +228,9 @@ function UserSettings(props: UserSettingsProps): ReactElement {
                       value={marginHeight}
                       label='Margin Height'
                       type='number'
-                      InputProps={{
-                        inputProps: { min: MARGIN_MIN, max: MARGIN_MAX },
-                      }}
-                      InputLabelProps={{
-                        shrink: true,
+                      slotProps={{
+                        htmlInput: { min: MARGIN_MIN, max: MARGIN_MAX },
+                        inputLabel: { shrink: true },
                       }}
                       variant='standard'
                       onInput={(e: React.ChangeEvent<HTMLInputElement>) => {
@@ -260,11 +253,9 @@ function UserSettings(props: UserSettingsProps): ReactElement {
                       value={marginWidth}
                       label='Margin Width'
                       type='number'
-                      InputProps={{
-                        inputProps: { min: MARGIN_MIN, max: MARGIN_MAX },
-                      }}
-                      InputLabelProps={{
-                        shrink: true,
+                      slotProps={{
+                        htmlInput: { min: MARGIN_MIN, max: MARGIN_MAX },
+                        inputLabel: { shrink: true },
                       }}
                       variant='standard'
                       onInput={(e: React.ChangeEvent<HTMLInputElement>) => {
