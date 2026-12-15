@@ -104,7 +104,7 @@ mise install node@20
 
 ```terminal
 # Install pnpm via mise (recommended)
-mise install pnpm@9.15.9
+mise install pnpm@10.34.10
 ```
 
 ### Run
