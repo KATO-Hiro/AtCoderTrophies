@@ -14,7 +14,7 @@
 - [ ] PR3: pnpm 11.29.1 → 12.29.0
   - 作業環境での mise install は完了。mise が pnpm 12.29.0 を選択することを確認済み
   - Node.js 22.19.0 / pnpm 12.29.0 で install、凍結モードの install、build、check が成功。ビルドスクリプトの警告はなし。lockfile には `packageManagerDependencies` の文書が追加され、既存の依存関係の文書は変更なし
-  - GitHub Actions と Vercel Preview は未確認
+  - GitHub Actions の CI は通過。Vercel Preview は未確認
 
 ## 背景 / 目的
 
