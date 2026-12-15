@@ -97,14 +97,14 @@ make lint
 
 ```terminal
 # For frontend
-mise install node@20
+mise install node@22
 ```
 
 ### Install pnpm
 
 ```terminal
 # Install pnpm via mise (recommended)
-mise install pnpm@10.34.10
+mise install pnpm@11.29.1
 ```
 
 ### Run
