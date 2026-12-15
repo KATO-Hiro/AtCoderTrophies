@@ -37,4 +37,4 @@ NoviSteps は 22 → 24 と 24 → 26 を別 PR で実施している。CI、開
 - 現行の Vercel 本番では、`semiexp` で 200、SVG 本文、`Content-Type: image/svg+xml`、`Cache-Control: public, max-age=86400` を確認した。不在のユーザー名では 404 と `Cache-Control: public, max-age=0, must-revalidate` を確認した。
 - macOS の新規作業ディレクトリで Node.js 22.22.0 と 24.13.1 を検証した。両方とも pnpm 12.29.0 で frozen lockfile インストール、本番ビルド、フォーマットと lint のチェック、単体テスト6件が成功した。
 - GitHub Actions の frontend ジョブは Node.js 22.x と 24.x の両方で成功した。
-- Vercel の Node.js 24 Preview でビルドと実行を確認した。残りは API の正常系・404 と SVG 応答、UI の初回表示とプレビュー操作を Node.js 22 本番と比較すること。
+- Vercel の Node.js 24 Preview でビルドと実行が成功した。既知ユーザーの SVG 表示と不在ユーザーの 404 を確認し、初回表示の歪みは Node.js 22 本番より悪化していなかった。
