@@ -104,7 +104,7 @@ mise install node@22
 
 ```terminal
 # Install pnpm via mise (recommended)
-mise install pnpm@11.29.1
+mise install pnpm@12.29.0
 ```
 
 ### Run
