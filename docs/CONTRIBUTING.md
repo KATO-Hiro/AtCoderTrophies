@@ -15,7 +15,7 @@
 
 ### Frontend
 
-- [Node.js](https://nodejs.org) 22.x
+- [Node.js](https://nodejs.org) 26.x
 - [Next.js](https://nextjs.org/) 16.x
 - [React](https://reactjs.org/) 19.x
 - [TypeScript](https://www.typescriptlang.org/) 5.9.x

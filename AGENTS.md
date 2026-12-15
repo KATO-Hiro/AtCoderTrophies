@@ -4,7 +4,7 @@ AtCoderTrophies — A web application that generates SVG trophy badges based on 
 
 ## Tech Stack
 
-- **Frontend**: Next.js (Node 22, pnpm) — deployed on Vercel
+- **Frontend**: Next.js (Node 26, pnpm) — deployed on Vercel
 - **Backend**: FastAPI (Python 3.12, uv) — deployed on Vercel Serverless
 - **Version management**: mise (`.tool-versions`)
 
