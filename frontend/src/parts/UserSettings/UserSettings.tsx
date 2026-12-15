@@ -24,7 +24,8 @@ import { backgroundThemes } from '../../styles/background-themes';
 // https://material-ui.com/components/buttons/
 // https://material-ui.com/components/grid/
 function UserSettings(props: UserSettingsProps): ReactElement {
-  const { queryParameters, inputRef, inputError, onChange, onSwitchChange, onClick } = props;
+  const { queryParameters, inputRef, validationMessage, onChange, onSwitchChange, onClick } = props;
+  const inputError = validationMessage !== '';
   const {
     userName,
     theme,
@@ -146,7 +147,7 @@ function UserSettings(props: UserSettingsProps): ReactElement {
                         pattern: COMMA_SEPARATED,
                       }}
                       inputRef={inputRef}
-                      helperText={inputRef?.current?.validationMessage}
+                      helperText={validationMessage}
                     ></TextField>
                   </StyledGrid>
                 </Grid>
