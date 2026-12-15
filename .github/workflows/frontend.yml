@@ -34,17 +34,17 @@ jobs:
       - name: Install dependencies
         working-directory: frontend
         run: |
-          pnpm install
+          pnpm install --frozen-lockfile
 
       - name: Build
         working-directory: frontend
         run: |
           pnpm build
 
-      - name: Lint
+      - name: Check formatting and lint
         working-directory: frontend
         run: |
-          pnpm lint
+          pnpm check
 
       # TODO: Test
       # - name: Test
