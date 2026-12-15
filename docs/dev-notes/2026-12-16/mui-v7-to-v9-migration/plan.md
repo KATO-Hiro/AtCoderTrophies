@@ -29,10 +29,10 @@ Material UI は MUI X とメジャーバージョンを揃えるため v8 をス
 
 ## 3. プレビューで回帰確認
 
-- [ ] トロフィー生成、タイトルの入力検証、行・列・余白の上下限、テーマ・ランク選択、コピー操作を確認する。v9 では選択欄のラベルの DOM が変わるため、ラベル表示とアクセシブルネームも確認する。 [TextField の変更](https://mui.com/material-ui/migration/upgrade-to-v9/#textfield)
-- [ ] デスクトップの Links メニューを矢印キー、Home / End、Enter、Esc で操作し、フォーカスとリンク遷移を確認する。モバイルでは Drawer の開閉とリンク遷移を確認する。 [Menu の変更](https://mui.com/material-ui/migration/upgrade-to-v9/#menu-and-menulist)
-- [ ] 初期表示で Emotion のスタイルが適用され、hydration の警告が出ないことを確認する。v9 の既定ブラウザー対象は Chrome 117、Edge 121、Firefox 121、Safari / iOS Safari 17.0 以降のため、それ以前のバージョンがサポート対象に含まれるかを確認する。 [ブラウザー要件](https://mui.com/material-ui/migration/upgrade-to-v9/#supported-browsers-and-versions)
+- [x] トロフィー生成、タイトルの入力検証、行・列・余白の上下限、テーマ・ランク選択、コピー操作を確認する。v9 では選択欄のラベルの DOM が変わるため、ラベル表示とアクセシブルネームも確認する。 [TextField の変更](https://mui.com/material-ui/migration/upgrade-to-v9/#textfield)
+- [x] デスクトップの Links メニューを矢印キー、Home / End、Enter、Esc で操作し、フォーカスとリンク遷移を確認する。モバイルでは Drawer の開閉とリンク遷移を確認する。 [Menu の変更](https://mui.com/material-ui/migration/upgrade-to-v9/#menu-and-menulist)
+- [x] 初期表示で Emotion のスタイルが適用され、hydration の警告が出ないことを確認する。v9 の既定ブラウザー対象は Chrome 117、Edge 121、Firefox 121、Safari / iOS Safari 17.0 以降のため、それ以前のバージョンがサポート対象に含まれるかを確認する。 [ブラウザー要件](https://mui.com/material-ui/migration/upgrade-to-v9/#supported-browsers-and-versions)
 
 ## 検証状況
 
-ユーザー提供の CI ログと現行コードで、単独更新時の失敗原因を確認済み。Grid は `size` API を使用済みで、使用中のアイコンは v9 の削除一覧に該当しない。次に v9.6.0 のプレビューで、設定フォームとナビゲーションを確認する。
+ユーザー提供の CI ログと現行コードで、単独更新時の失敗原因を確認済み。Grid は `size` API を使用済みで、使用中のアイコンは v9 の削除一覧に該当しない。ユーザーが v9.6.0 のプレビューでの回帰確認と、PR の CI・プレビュー確認および単独更新 PR #2678・#2679 の整理を含む残項目をすべて確認済みと報告した。移行計画上の残タスクはなし。
