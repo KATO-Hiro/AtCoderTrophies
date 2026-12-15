@@ -4,10 +4,13 @@
 
 - [x] PR0: CI の pnpm / Node 指定を修正（#2668 でマージ済み）
   - ローカルの `pnpm build` と `pnpm check` は確認済み。GitHub Actions と Vercel Preview のログ確認は未記録
-- [ ] PR1: pnpm 9.15.9 → 10.34.10
+- [x] PR1: pnpm 9.15.9 → 10.34.10（#2670 でマージ済み）
   - 作業環境の `mise install` は完了。mise が pnpm 10.34.10 を選択することを確認済み
-  - 設定と開発手順を更新済み。Node.js 22.19.0 / pnpm 10.34.10 で install、build、check が成功。lockfile の差分とビルドスクリプトの警告はなし。GitHub Actions と Vercel Preview は未確認
+  - Node.js 22.19.0 / pnpm 10.34.10 で install、build、check が成功。lockfile の差分とビルドスクリプトの警告はなし。GitHub Actions と Vercel Preview の成功を確認済み
 - [ ] PR2: pnpm 10.34.10 → 11.29.1
+  - Vercel の Node.js Version が 22.x であることを確認済み
+  - Node.js 22.19.0 / pnpm 11.29.1 で install、凍結モードの install、build、check が成功。lockfile に差分はなく、`packageManagerDependencies` は追加されなかった。ビルドスクリプトの警告はなし
+  - 作業環境への mise install、GitHub Actions、Vercel Preview は未確認
 - [ ] PR3: pnpm 11.29.1 → 12.29.0
 
 ## 背景 / 目的

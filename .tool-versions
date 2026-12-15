@@ -1,5 +1,5 @@
 # AtCoderTrophies development env - mise tool versions
 nodejs 22.19.0
-pnpm   10.34.10
+pnpm   11.29.1
 python 3.12
 uv     0.13.15

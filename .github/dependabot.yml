@@ -12,6 +12,8 @@ updates:
     schedule:
       interval: "daily"
     versioning-strategy: increase-if-necessary
+    cooldown:
+      default-days: 1
 
   # Enable version updates for the backend (pyproject.toml + uv.lock)
   - package-ecosystem: "uv"
