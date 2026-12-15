@@ -56,4 +56,11 @@
 
 ## 採用を見直す条件
 
-Vite+ は Oxlint・Oxfmt に加え Vitest・Rolldown なども同梱する。採用版の Node.js 要件やネイティブ依存が既存の CI・Vercel でのインストールを妨げる場合は、Oxlint と Oxfmt の直接導入を代替案とする。現段階の判断は公式ドキュメントとリポジトリ設定に基づくもので、実行確認は移行 PR で行う。 [Vite+ の同梱ツール](https://viteplus.dev/guide/local-cli)
+Vite+ は Oxlint・Oxfmt に加え Vitest・Rolldown なども同梱する。採用版の Node.js 要件やネイティブ依存が既存の CI・Vercel でのインストールを妨げる場合は、Oxlint と Oxfmt の直接導入を代替案とする。 [Vite+ の同梱ツール](https://viteplus.dev/guide/local-cli)
+
+## ローカル検証結果
+
+- Vite+ 1.10.0、Oxlint 1.97.0、Oxfmt 0.82.0 を Node.js 22.19.0 と pnpm 12.29.0 で実行した。frozen install、`pnpm check`、Next.js の production build が成功した。
+- Biome と Oxfmt はともに 135 ファイルを検査した。Oxlint は CSS を除く 134 ファイルを検査し、エラー 0 件、警告 3 件だった。既存コードの `Copyright` の `react/purity` が 1 件、`UserSettings` の `react/refs` が同一箇所で 2 件。
+- 一時ファイルで整形違反、未使用変数、未抑制の `dangerouslySetInnerHTML` が終了コード 1、明示的な `any` の警告だけなら終了コード 0 になることを確認した。
+- Linux の GitHub Actions、Vercel プレビュー、VS Code の保存時動作は未確認。

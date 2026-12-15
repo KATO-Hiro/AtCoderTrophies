@@ -12,7 +12,7 @@
         "ms-python.python",
         "astral-sh.ty",
         // Frontend: Node.js / TypeScript
-        "biomejs.biome",
+        "oxc.oxc-vscode",
         "bradlc.vscode-tailwindcss",
         "formulahendry.auto-rename-tag",
         "ms-vscode.vscode-typescript-next",

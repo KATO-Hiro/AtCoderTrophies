@@ -28,10 +28,10 @@ make coverage   # Run tests with coverage report
 pnpm install    # Install dependencies
 pnpm dev        # Dev server at localhost:3000
 pnpm build      # Production build
-pnpm lint       # Biome linter check
-pnpm lint:fix   # Auto-fix lint issues
-pnpm format     # Biome formatter
-pnpm check      # CI strict checks
+pnpm lint       # Vite+ formatting and lint check
+pnpm lint:fix   # Format and apply safe lint fixes
+pnpm format     # Oxfmt through Vite+
+pnpm check      # CI formatting and lint checks
 ```
 
 ### Single backend test
