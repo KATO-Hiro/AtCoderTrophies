@@ -8,6 +8,10 @@ AtCoderTrophies — A web application that generates SVG trophy badges based on 
 - **Backend**: FastAPI (Python 3.12, uv) — deployed on Vercel Serverless
 - **Version management**: mise (`.tool-versions`)
 
+## Planning
+
+After implementation, keep the plan focused on what the code doesn’t show: decisions and their rationale, verification results, and remaining tasks.
+
 ## Commands
 
 ### Backend (`cd backend`)
