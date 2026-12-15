@@ -4,9 +4,17 @@ AtCoderTrophies — A web application that generates SVG trophy badges based on 
 
 ## Tech Stack
 
-- **Frontend**: Next.js (Node 22, pnpm) — deployed on Vercel
+- **Frontend**: Next.js (Node 26, pnpm) — deployed on Vercel
 - **Backend**: FastAPI (Python 3.12, uv) — deployed on Vercel Serverless
 - **Version management**: mise (`.tool-versions`)
+
+## Planning
+
+After implementation, keep the plan focused on what the code doesn’t show: decisions and their rationale, verification results, and remaining tasks.
+
+## Commits
+
+Commit incrementally, with each commit covering one meaningful, self-contained change.
 
 ## Commands
 
