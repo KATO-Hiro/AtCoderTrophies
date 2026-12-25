@@ -38,7 +38,7 @@ dev = [
 # Pins the uv version used in CI (setup-uv reads it from uv.lock) so Dependabot can update it.
 # Not a default group: it is installed neither locally nor on Vercel.
 # Keep .tool-versions (mise) in sync; CI fails if they differ.
-tools = ["uv==0.13.15"]
+tools = ["uv==0.14.0"]
 
 [tool.pytest.ini_options]
 # Fail on Starlette deprecations so they surface in CI before a Starlette upgrade removes the API.
